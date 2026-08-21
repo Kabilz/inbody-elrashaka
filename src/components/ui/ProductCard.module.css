@@ -1,20 +1,18 @@
 .card {
   background: var(--bg-white);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   transition: var(--transition);
   position: relative;
-  border: 3px solid var(--primary-dark);
+  border: 1.5px solid var(--primary);
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
 }
 
 .card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-6px);
-  border-color: var(--primary-light);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-sm);
 }
 
 .imgWrap {
@@ -59,18 +57,18 @@
 
 .quickView {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(255, 255, 255, 0.9);
+  top: 10px;
+  left: 10px;
+  background: #fff;
   color: var(--text-main);
-  width: 36px;
-  height: 36px;
-  border-radius: 20%;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
-  border: 1px solid rgba(43, 43, 43, 0.1);
+  font-size: .9rem;
+  border: 1px solid rgba(0, 0, 0, 0.15);
   box-shadow: var(--shadow-sm);
   z-index: 2;
   cursor: pointer;
@@ -92,8 +90,8 @@
 }
 
 .title {
-  font-size: .95rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 800;
   color: var(--text-main);
   margin-bottom: 8px;
   line-height: 1.5;
@@ -101,6 +99,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-align: center;
   transition: color 0.2s;
 }
 
@@ -135,8 +134,8 @@
 
 .currentPrice {
   font-size: 1.1rem;
-  font-weight: 900;
-  color: rgb(252, 26, 26);
+  font-weight: 800;
+  color: #ef4444; /* red color from screenshot */
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -159,10 +158,10 @@
 }
 
 .oldPrice {
-  font-size: .85rem;
-  color: black;
+  font-size: .9rem;
+  color: #111;
   text-decoration: line-through;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .discount {
@@ -175,12 +174,12 @@
 }
 
 .atcBtn {
-  padding: 5px 14px;
-  background: var(--primary);
+  padding: 10px 14px;
+  background: #4a7732; /* Match screenshot green */
   color: #fff;
-  border-radius: 8px;
-  font-size: .9rem;
-  font-weight: 800;
+  border-radius: 6px;
+  font-size: .95rem;
+  font-weight: 700;
   transition: var(--transition);
   border: none;
   cursor: pointer;
@@ -195,3 +194,8 @@
   background: var(--primary-dark);
   box-shadow: var(--shadow-primary);
 }
+
+.atcBtnAdded {
+  background: #10b981;
+  pointer-events: none;
+}

@@ -34,14 +34,14 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--primary);
-  color: #fff;
+  background: #ffffff;
+  color: #111;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
@@ -56,12 +56,23 @@
 }
 
 .scrollBtn:hover {
-  background: var(--primary-dark);
+  background: #f9f9f9;
   transform: translateY(-4px);
 }
 @media (max-width: 768px) {
   .waBtn, .scrollBtn {
     bottom: 84px;
+  }
+}
+
+/* Adjust for product page with sticky bottom bar */
+.waBtn.onProductPage, .scrollBtn.onProductPage {
+  bottom: 160px; /* Sticky bar height (135px) + gap */
+}
+
+@media (max-width: 768px) {
+  .waBtn.onProductPage, .scrollBtn.onProductPage {
+    bottom: 225px; /* Mobile bottom nav (~70px) + Sticky bar (~135px) + gap */
   }
 }
 

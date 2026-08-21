@@ -1,12 +1,58 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import styles from './Header.module.css';
+import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  const { totalItems } = useCart();
+  const { user, profile, signOut } = useAuth();
+  const router = useRouter();
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close user dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Load theme on mount
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      setIsDarkMode(true);
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    setIsDarkMode((prev) => {
+      const nextTheme = !prev;
+      if (nextTheme) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+      }
+      return nextTheme;
+    });
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,54 +62,149 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      setIsSearchOpen(false);
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery('');
+    }
+  };
+
+  const handleLogout = async () => {
+    setIsUserMenuOpen(false);
+    await signOut();
+    router.push('/');
+    router.refresh();
+  };
+
+  const userDisplayName = profile?.firstName || profile?.fullName || user?.email?.split('@')[0] || 'حسابي';
+  const initialLetter = (profile?.firstName?.[0] || profile?.fullName?.[0] || user?.email?.[0] || 'U').toUpperCase();
+
   return (
     <>
-
-
-      <header className={styles.header} style={{ boxShadow: isScrolled ? '0 2px 16px rgba(0,0,0,.1)' : '0 1px 0 var(--border)' }}>
+      <header
+        className={styles.header}
+        style={{ boxShadow: isScrolled ? '0 2px 16px rgba(0,0,0,.1)' : '0 1px 0 var(--border)' }}
+      >
         <div className="container">
           <nav className={styles.topNav}>
-
             <div className={styles.navLeft}>
-              <button className={`${styles.iconBtn} ${styles.hamburgerIcon}`} aria-label="فتح القائمة" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+              <button
+                className={`${styles.iconBtn} ${styles.hamburgerIcon}`}
+                aria-label="فتح القائمة"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              >
                 <i className="fa-solid fa-bars-staggered" />
               </button>
-              <button className={styles.iconBtn} title="اللغة والعملة" aria-label="اللغة">
-                <i className="fa-solid fa-globe" />
+
+              <button
+                className={styles.iconBtn}
+                aria-label="تبديل المظهر"
+                title={isDarkMode ? 'الوضع الفاتح' : 'الوضع الداكن'}
+                onClick={toggleTheme}
+              >
+                <i className={isDarkMode ? 'fa-regular fa-sun' : 'fa-regular fa-moon'} />
               </button>
 
-              <button className={`${styles.iconBtn} ${styles.mobileOnlyBtn}`} aria-label="الوضع الليلي">
-                <i className="fa-regular fa-moon" />
-              </button>
               <div className={styles.headerContact}>
-                <a href="tel:0591640335"><i className="fa-solid fa-phone" /> 0591640335</a>
+                <a href="tel:0591640335">
+                  <i className="fa-solid fa-phone" /> 0591640335
+                </a>
               </div>
             </div>
 
             <div className={styles.navCenter}>
               <Link href="/" className={styles.navLogo}>
-                <img
-                  src="/logo.png"
-                  alt="روح الرشاقة"
-                />
+                <img src="/logo.png" alt="روح الرشاقة" />
               </Link>
             </div>
 
             <div className={styles.navRight}>
-              <Link href="/login" className={`${styles.iconBtn} ${styles.mobileOnlyBtn}`}>
-                <i className="fa-regular fa-user" />
+              {/* Mobile Profile Link */}
+              <Link
+                href={user ? '/account' : '/login'}
+                className={`${styles.iconBtn} ${styles.mobileOnlyBtn}`}
+                aria-label={user ? 'حسابي' : 'تسجيل الدخول'}
+                title={user ? 'حسابي' : 'تسجيل الدخول'}
+              >
+                {user ? (
+                  <div className={styles.userAvatarSm} style={{ width: '28px', height: '28px', fontSize: '0.75rem' }}>
+                    {initialLetter}
+                  </div>
+                ) : (
+                  <i className="fa-regular fa-user" />
+                )}
               </Link>
-              <button className={`${styles.iconBtn} ${styles.desktopOnlyBtn}`} aria-label="بحث" title="بحث">
+
+              <button
+                className={styles.iconBtn}
+                aria-label="بحث"
+                title="بحث"
+                onClick={() => setIsSearchOpen(true)}
+              >
                 <i className="fa-solid fa-magnifying-glass" />
               </button>
-              <button className={styles.iconBtn} aria-label="السلة" title="سلة التسوق">
+
+              <Link href="/cart" className={styles.iconBtn} aria-label="السلة" title="سلة التسوق">
                 <i className="fa-solid fa-basket-shopping" />
-                <span className={styles.cartCount}>0</span>
-              </button>
-              <Link href="/login" className={`${styles.loginBtn} ${styles.desktopOnlyBtn}`}>
-                <i className="fa-regular fa-user" />
-                <span className={styles.btnText}>تسجيل الدخول</span>
+                {totalItems > 0 && (
+                  <span className={styles.cartCount}>{totalItems > 9 ? '9+' : totalItems}</span>
+                )}
               </Link>
+
+              {/* Desktop Auth Button / User Dropdown */}
+              {user ? (
+                <div className={`${styles.userMenuWrap} ${styles.desktopOnlyBtn}`} ref={userMenuRef}>
+                  <button
+                    type="button"
+                    className={styles.userMenuBtn}
+                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    aria-expanded={isUserMenuOpen}
+                  >
+                    <div className={styles.userAvatarSm}>{initialLetter}</div>
+                    <span>{userDisplayName}</span>
+                    <i className={`fa-solid fa-chevron-${isUserMenuOpen ? 'up' : 'down'}`} style={{ fontSize: '0.75rem', opacity: 0.7 }}></i>
+                  </button>
+
+                  {isUserMenuOpen && (
+                    <div className={styles.userDropdown}>
+                      <div className={styles.dropdownHeader}>
+                        <div className={styles.dropdownName}>{profile?.fullName || user.email}</div>
+                        <div className={styles.dropdownEmail}>{user.email}</div>
+                      </div>
+                      <Link
+                        href="/account"
+                        className={styles.dropdownItem}
+                        onClick={() => setIsUserMenuOpen(false)}
+                      >
+                        <i className="fa-regular fa-user"></i>
+                        <span>حسابي الشخصي</span>
+                      </Link>
+                      <Link
+                        href="/cart"
+                        className={styles.dropdownItem}
+                        onClick={() => setIsUserMenuOpen(false)}
+                      >
+                        <i className="fa-solid fa-basket-shopping"></i>
+                        <span>سلة المشتريات ({totalItems})</span>
+                      </Link>
+                      <button
+                        type="button"
+                        className={`${styles.dropdownItem} ${styles.dropdownItemLogout}`}
+                        onClick={handleLogout}
+                      >
+                        <i className="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>تسجيل الخروج</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link href="/login" className={`${styles.loginBtn} ${styles.desktopOnlyBtn}`}>
+                  <i className="fa-regular fa-user" />
+                  <span className={styles.btnText}>تسجيل الدخول</span>
+                </Link>
+              )}
             </div>
           </nav>
         </div>
@@ -72,11 +213,11 @@ export default function Header() {
           <div className="container">
             <div className={styles.subNavInner}>
               <Link href="/" className={styles.active}>الرئيسية</Link>
-              <Link href="#">أحدث المنتجات</Link>
+              <Link href="/new-arrivals">أحدث المنتجات</Link>
               <Link href="#">التغذية</Link>
-              <Link href="#">السناكس الصحية</Link>
-              <Link href="#">طرد السوائل</Link>
-              <Link href="#">الاشتراكات</Link>
+              <Link href="/snacks">السناكس الصحية</Link>
+              <Link href="/detox">طرد السوائل</Link>
+              <Link href="/subscriptions">الاشتراكات</Link>
               <Link href="#">المدونة</Link>
               <Link href="#">من نحن</Link>
               <Link href="#">تواصل معنا</Link>
@@ -89,28 +230,81 @@ export default function Header() {
       <div className={`${styles.mobileMenuOverlay} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
         <div className={styles.mobileMenuClose} onClick={() => setIsMobileMenuOpen(false)}></div>
         <div className={styles.mobileMenuContent}>
-          
           <button className={styles.redCloseBtn} onClick={() => setIsMobileMenuOpen(false)}>
             <i className="fa-solid fa-xmark"></i>
           </button>
 
           <div className={styles.mobileMenuLinks}>
+            {user ? (
+              <div style={{ padding: '16px 24px', background: 'var(--primary-pale)', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ fontWeight: 800, color: 'var(--primary-dark)', fontSize: '1.05rem' }}>{profile?.fullName || 'عضو روح الرشاقة'}</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right' }}>{user.email}</div>
+              </div>
+            ) : null}
+
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>القائمة الرئيسية</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>تنظيف قولون</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>المدونة</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>جميع المنتجات</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>مكملات غذائية</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>تخفيضات</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>الاشتراكات و الانظمه الغذائيه</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)} className={styles.hasSub}>
-              منتجات التنحيف
-              <i className="fa-solid fa-chevron-left" style={{ fontSize: '12px', color: '#888' }}></i>
-            </Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>منتجات صحه القولون و الجهاز الهضمي</Link>
-            <Link href="#" onClick={() => setIsMobileMenuOpen(false)}>صحه المرأه</Link>
+            <Link href="/new-arrivals" onClick={() => setIsMobileMenuOpen(false)}>أحدث المنتجات</Link>
+            <Link href="/detox" onClick={() => setIsMobileMenuOpen(false)}>تنظيف قولون وطرد السوائل</Link>
+            <Link href="/search?q=" onClick={() => setIsMobileMenuOpen(false)}>جميع المنتجات</Link>
+            <Link href="/snacks" onClick={() => setIsMobileMenuOpen(false)}>سناكات ومكملات</Link>
+            <Link href="/summer-offers" onClick={() => setIsMobileMenuOpen(false)}>تخفيضات</Link>
+            <Link href="/subscriptions" onClick={() => setIsMobileMenuOpen(false)}>الاشتراكات و الانظمه الغذائيه</Link>
+            
+            {user ? (
+              <>
+                <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} style={{ color: 'var(--primary)', fontWeight: 800 }}>
+                  <i className="fa-regular fa-user" style={{ marginLeft: '8px' }}></i>
+                  حسابي الشخصي
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  style={{
+                    padding: '16px 24px',
+                    fontSize: '1rem',
+                    fontWeight: 800,
+                    color: '#dc2626',
+                    textAlign: 'right',
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    borderBottom: '1px solid rgba(0,0,0,0.05)'
+                  }}
+                >
+                  <i className="fa-solid fa-arrow-right-from-bracket"></i>
+                  تسجيل الخروج
+                </button>
+              </>
+            ) : (
+              <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} style={{ color: 'var(--primary)', fontWeight: 800 }}>
+                <i className="fa-regular fa-user" style={{ marginLeft: '8px' }}></i>
+                تسجيل الدخول / حساب جديد
+              </Link>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Search Overlay */}
+      {isSearchOpen && (
+        <div className={styles.searchOverlay} onClick={() => setIsSearchOpen(false)}>
+          <div className={styles.searchModal} onClick={(e) => e.stopPropagation()}>
+            <input
+              type="text"
+              placeholder="ادخل كلمة البحث"
+              className={styles.searchModalInput}
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearch}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

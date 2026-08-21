@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './FloatingButtons.module.css';
 
 export default function FloatingButtons() {
   const [showScroll, setShowScroll] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,11 +24,13 @@ export default function FloatingButtons() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isProductPage = pathname?.startsWith('/product/');
+
   return (
     <>
       <a
         href="https://wa.me/966591640335"
-        className={styles.waBtn}
+        className={`${styles.waBtn} ${isProductPage ? styles.onProductPage : ''}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="تواصل عبر الواتساب"
@@ -36,7 +40,7 @@ export default function FloatingButtons() {
       </a>
 
       <button
-        className={`${styles.scrollBtn} ${showScroll ? styles.visible : ''}`}
+        className={`${styles.scrollBtn} ${showScroll ? styles.visible : ''} ${isProductPage ? styles.onProductPage : ''}`}
         onClick={scrollToTop}
         aria-label="العودة للأعلى"
       >

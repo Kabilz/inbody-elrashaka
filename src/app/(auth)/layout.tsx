@@ -7,14 +7,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className={styles.wrapper}>
       <div className={styles.card}>
         <div className={styles.cardHeader}>
-          <Link href="/" className={styles.closeBtn}>
+          <Link href="/" className={styles.closeBtn} aria-label="الرجوع للرئيسية" title="الرجوع للرئيسية">
             <i className="fa-solid fa-xmark"></i>
           </Link>
           <div className={styles.titleWrap}>
-            <h1 className={styles.title}>تسجيل الدخول</h1>
-            <div className={styles.userIconWrap}>
-              <i className="fa-regular fa-user"></i>
-            </div>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center' }}>
+              <img src="/logo.png" alt="روح الرشاقة" style={{ height: '40px', width: 'auto' }} />
+            </Link>
           </div>
         </div>
         {children}

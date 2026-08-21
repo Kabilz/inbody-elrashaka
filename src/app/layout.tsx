@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider } from "@/context/CartContext";
+import FloatingButtons from "@/components/ui/FloatingButtons";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 
 export const metadata: Metadata = {
   title: "متجر روح الرشاقة - Rouh AlRashaka Store",
@@ -8,9 +12,6 @@ export const metadata: Metadata = {
     icon: "/logo.png",
   }
 };
-
-import FloatingButtons from "@/components/ui/FloatingButtons";
-import MobileBottomNav from "@/components/layout/MobileBottomNav";
 
 export default function RootLayout({
   children,
@@ -23,9 +24,13 @@ export default function RootLayout({
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
       </head>
       <body>
-        {children}
-        <FloatingButtons />
-        <MobileBottomNav />
+        <AuthProvider>
+          <CartProvider>
+            {children}
+            <FloatingButtons />
+            <MobileBottomNav />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );
