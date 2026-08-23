@@ -9,7 +9,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import Link from "next/link"
-import { Plus, Edit, Trash2 } from "lucide-react"
+import { Plus, Edit } from "lucide-react"
+import DeleteProductButton from "./DeleteProductButton"
 
 export default async function ProductsAdminPage() {
   const supabase = await createClient()
@@ -67,15 +68,13 @@ export default async function ProductsAdminPage() {
                     </span>
                   </TableCell>
                   <TableCell className="text-left">
-                    <div className="flex items-center justify-end gap-2">
+                  <div className="flex items-center justify-end gap-2">
                       <Button variant="ghost" size="icon" asChild>
                         <Link href={`/admin/products/${product.id}/edit`}>
                           <Edit className="h-4 w-4 text-blue-600" />
                         </Link>
                       </Button>
-                      <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
+                      <DeleteProductButton productId={product.id} />
                     </div>
                   </TableCell>
                 </TableRow>

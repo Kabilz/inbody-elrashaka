@@ -9,14 +9,15 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import Link from "next/link"
-import { Plus, Edit, Trash2 } from "lucide-react"
+import { Plus, Edit } from "lucide-react"
+import DeleteCategoryButton from "./DeleteCategoryButton"
 
 export default async function CategoriesAdminPage() {
   const supabase = await createClient()
   
   const { data: categories } = await supabase
     .from('categories')
-    .select('*')
+    .select('*, products(count)')
     .order('display_order', { ascending: true })
 
   return (
@@ -26,7 +27,7 @@ export default async function CategoriesAdminPage() {
           <h1 className="text-3xl font-bold tracking-tight">التصنيفات</h1>
           <p className="text-muted-foreground mt-1">إدارة تصنيفات المنتجات</p>
         </div>
-        <Button asChild className="bg-primary-tailwind hover:bg-primary-tailwind/90">
+        <Button asChild className="bg-green-600 hover:bg-green-700">
           <Link href="/admin/categories/new">
             <Plus className="ml-2 h-4 w-4" />
             إضافة تصنيف
@@ -40,6 +41,7 @@ export default async function CategoriesAdminPage() {
             <TableRow>
               <TableHead className="text-right">الاسم</TableHead>
               <TableHead className="text-right">الرابط (Slug)</TableHead>
+              <TableHead className="text-right">عدد المنتجات</TableHead>
               <TableHead className="text-right">الحالة</TableHead>
               <TableHead className="text-left">الإجراءات</TableHead>
             </TableRow>
@@ -49,7 +51,8 @@ export default async function CategoriesAdminPage() {
               categories.map((category) => (
                 <TableRow key={category.id}>
                   <TableCell className="font-medium">{category.name}</TableCell>
-                  <TableCell>{category.slug}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{category.slug}</TableCell>
+                  <TableCell>{(category.products as any)?.[0]?.count ?? 0}</TableCell>
                   <TableCell>
                     <span className={`px-2 py-1 rounded-full text-xs ${category.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                       {category.is_active ? 'نشط' : 'غير نشط'}
@@ -62,16 +65,14 @@ export default async function CategoriesAdminPage() {
                           <Edit className="h-4 w-4 text-blue-600" />
                         </Link>
                       </Button>
-                      <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
+                      <DeleteCategoryButton categoryId={category.id} />
                     </div>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                   لا توجد تصنيفات.
                 </TableCell>
               </TableRow>

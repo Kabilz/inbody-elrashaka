@@ -1,0 +1,92 @@
+import { createClient } from '@/utils/supabase/server';
+
+export async function getProductsByCategory(categorySlug: string) {
+  const supabase = await createClient();
+  
+  const { data, error } = await supabase
+    .from('products')
+    .select(`
+      *,
+      categories!inner (slug),
+      product_images (url)
+    `)
+    .eq('categories.slug', categorySlug)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching products by category:', error);
+    return [];
+  }
+
+  // Map to the format expected by the frontend components
+  return data.map((product) => ({
+    id: product.id,
+    title: product.name,
+    slug: product.slug,
+    image: product.product_images?.[0]?.url || '/placeholder.png',
+    currentPrice: Number(product.sale_price) || Number(product.price),
+    oldPrice: product.sale_price ? Number(product.price) : undefined,
+    discountBadge: product.sale_price ? `${Math.round(((product.price - product.sale_price) / product.price) * 100)}٪ خصم` : undefined,
+    newBadge: categorySlug === 'new-arrivals',
+    rating: 5, // Mock rating for now as we don't have aggregated reviews yet
+    reviewsCount: Math.floor(Math.random() * 50) + 10,
+    description: product.description,
+    shortDescription: product.short_description,
+    images: product.product_images?.map((img: any) => img.url) || [],
+  }));
+}
+
+export async function getProductBySlugOrId(idOrSlug: string) {
+  const supabase = await createClient();
+  
+  // Try matching by id first (UUID), if it fails, match by slug
+  let query = supabase.from('products').select(`*, product_images (url)`);
+  
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+  
+  if (isUuid) {
+    query = query.eq('id', idOrSlug);
+  } else {
+    query = query.eq('slug', idOrSlug);
+  }
+
+  const { data, error } = await query.single();
+
+  if (error || !data) {
+    console.error('Error fetching product:', error);
+    return null;
+  }
+
+  return {
+    id: data.id,
+    title: data.name,
+    slug: data.slug,
+    image: data.product_images?.[0]?.url || '/placeholder.png',
+    currentPrice: Number(data.sale_price) || Number(data.price),
+    oldPrice: data.sale_price ? Number(data.price) : undefined,
+    discountBadge: data.sale_price ? `${Math.round(((data.price - data.sale_price) / data.price) * 100)}٪ خصم` : undefined,
+    rating: 5,
+    reviewsCount: 24,
+    description: data.description,
+    shortDescription: data.short_description,
+    images: data.product_images?.map((img: any) => img.url) || [],
+    ingredients: data.ingredients ? data.ingredients.split(',') : [],
+    instructions: data.usage_instructions,
+  };
+}
+
+export async function getAllCategories() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('categories')
+    .select('*')
+    .eq('is_active', true)
+    .order('display_order', { ascending: true });
+    
+  if (error) {
+    console.error('Error fetching categories:', error);
+    return [];
+  }
+  return data;
+}

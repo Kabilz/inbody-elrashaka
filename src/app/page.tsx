@@ -7,9 +7,14 @@ import ProductSlider from '@/components/sections/ProductSlider';
 import TestimonialsSlider from '@/components/sections/TestimonialsSlider';
 import Link from 'next/link';
 
-import { PRODUCTS_NEW, PRODUCTS_SUMMER, PRODUCTS_SUBSCRIPTIONS, PRODUCTS_DETOX, PRODUCTS_SNACKS } from '@/data/products';
+import { getProductsByCategory } from '@/services/db';
 
-export default function Home() {
+export default async function Home() {
+  const PRODUCTS_NEW = await getProductsByCategory('new-arrivals');
+  const PRODUCTS_SUMMER = await getProductsByCategory('summer-offers');
+  const PRODUCTS_SUBSCRIPTIONS = await getProductsByCategory('subscriptions');
+  const PRODUCTS_DETOX = await getProductsByCategory('detox');
+  const PRODUCTS_SNACKS = await getProductsByCategory('snacks');
   return (
     <>
       <Header />

@@ -1,53 +1,25 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PRODUCTS_NEW, PRODUCTS_SUMMER, PRODUCTS_SUBSCRIPTIONS, PRODUCTS_DETOX, PRODUCTS_SNACKS, ALL_PRODUCTS } from '@/data/products';
 import ProductCard from '@/components/ui/ProductCard';
 import styles from '@/app/search/page.module.css';
 import Link from 'next/link';
 
 interface CategoryResultsProps {
-  categoryId: string;
+  products: any[];
+  title: string;
+  categorySlug: string;
 }
 
-export default function CategoryResults({ categoryId }: CategoryResultsProps) {
-  let results = [];
-  let title = '';
-
-  switch (categoryId) {
-    case 'new':
-      results = PRODUCTS_NEW;
-      title = 'أحدث المنتجات';
-      break;
-    case 'summer':
-      results = PRODUCTS_SUMMER;
-      title = 'عروض الصيف';
-      break;
-    case 'subscriptions':
-      results = PRODUCTS_SUBSCRIPTIONS;
-      title = 'الاشتراكات';
-      break;
-    case 'detox':
-      results = PRODUCTS_DETOX;
-      title = 'منتجات طرد السوائل والأملاح';
-      break;
-    case 'snacks':
-      results = PRODUCTS_SNACKS;
-      title = 'سناكات صحية';
-      break;
-    default:
-      results = ALL_PRODUCTS;
-      title = 'كل المنتجات';
-  }
-
+export default function CategoryResults({ products, title, categorySlug }: CategoryResultsProps) {
   const [displayedCount, setDisplayedCount] = useState(6);
   
   const handleLoadMore = () => {
     setDisplayedCount(prev => prev + 6);
   };
 
-  const paginatedResults = results.slice(0, displayedCount);
-  const hasMore = displayedCount < results.length;
+  const paginatedResults = products.slice(0, displayedCount);
+  const hasMore = displayedCount < products.length;
 
   return (
     <div>
@@ -55,10 +27,10 @@ export default function CategoryResults({ categoryId }: CategoryResultsProps) {
         <div className={styles.breadcrumb}>
           <Link href="/">الرئيسية</Link> &lt; {title}
         </div>
-        <h1 className={styles.title}>{title} - أكثر من {results.length} منتج</h1>
+        <h1 className={styles.title}>{title} - أكثر من {products.length} منتج</h1>
       </div>
 
-      {results.length > 0 ? (
+      {products.length > 0 ? (
         <>
           <div className={styles.grid}>
             {paginatedResults.map((product) => (
