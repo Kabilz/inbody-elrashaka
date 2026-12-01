@@ -4,7 +4,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 export const STORE_TAG = 'store';
 
 /** Seconds a cached store page/query may be served before a background refresh. */
-export const STORE_REVALIDATE = 600;
+export const STORE_REVALIDATE = 60;
 
 /**
  * Supabase client for public storefront data. It never reads cookies, so the

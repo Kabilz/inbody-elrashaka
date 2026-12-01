@@ -1,9 +1,9 @@
 import { getAllCategories } from '@/services/db';
 import { categoryHref, type NavCategory } from '@/lib/categoryLinks';
 
-// Cached like the store pages: refreshed every 10 minutes, and immediately
+// Cached like the store pages: refreshed every minute, and immediately
 // when a category is saved in the admin (store cache tag).
-export const revalidate = 600;
+export const revalidate = 60;
 
 export async function GET() {
   const categories = await getAllCategories();

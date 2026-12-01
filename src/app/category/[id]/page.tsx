@@ -1,4 +1,5 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -7,13 +8,21 @@ import styles from '@/app/search/page.module.css';
 import { getProductsByCategory, getAllCategories } from '@/services/db';
 import { createPublicClient } from '@/lib/storeCache';
 
-// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
-export const revalidate = 600;
+// Cached for 1 minute; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const { data } = await createPublicClient().from('categories').select('slug').eq('is_active', true);
   return (data ?? []).map((c) => ({ id: c.slug }));
 }
+
+const safeDecode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: slug } = await params;
@@ -28,12 +37,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id: categorySlug } = await params;
-  
-  const products = await getProductsByCategory(categorySlug);
+  const { id } = await params;
+  // Arabic slugs arrive URL-encoded (%D8%AA…); match against the stored text.
+  const categorySlug = safeDecode(id);
+
   const categories = await getAllCategories();
   const category = categories.find((c: any) => c.slug === categorySlug);
-  const title = category?.name || 'كل المنتجات';
+  if (!category) notFound();
+
+  const products = await getProductsByCategory(categorySlug);
+  const title = category.name;
 
   return (
     <>

@@ -5,8 +5,8 @@ import { getPublishedBlogPosts } from '@/services/db';
 import styles from './Blog.module.css';
 import { formatDate } from './formatDate';
 
-// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
-export const revalidate = 600;
+// Cached for 1 minute; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'المدونة',

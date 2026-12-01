@@ -12,8 +12,8 @@ import { getAllCategories, getProductsByCategory, getSiteSetting } from '@/servi
 import { HOME_FIXED_SLUGS, categoryHref } from '@/lib/categoryLinks';
 import SmartImage from '@/components/ui/SmartImage';
 
-// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
-export const revalidate = 600;
+// Cached for 1 minute; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 60;
 
 export default async function Home() {
   const PRODUCTS_NEW = await getProductsByCategory('new-arrivals');
