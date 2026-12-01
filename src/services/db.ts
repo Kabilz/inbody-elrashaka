@@ -1,4 +1,5 @@
 import { createPublicClient } from '@/lib/storeCache';
+import { categoryHref } from '@/lib/categoryLinks';
 
 export async function getProductsByCategory(categorySlug: string) {
   const supabase = createPublicClient();
@@ -41,7 +42,7 @@ export async function getProductBySlugOrId(idOrSlug: string) {
   const supabase = createPublicClient();
   
   // Try matching by id first (UUID), if it fails, match by slug
-  let query = supabase.from('products').select(`*, product_images (url)`);
+  let query = supabase.from('products').select(`*, product_images (url), categories (name, slug)`);
   
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   
@@ -74,6 +75,7 @@ export async function getProductBySlugOrId(idOrSlug: string) {
     ingredients: data.ingredients ? data.ingredients.split(',') : [],
     instructions: data.usage_instructions,
     inStock: (data.stock_quantity ?? 0) > 0 || data.stock_status === 'on_backorder',
+    category: data.categories ? { name: data.categories.name as string, href: categoryHref(data.categories.slug) } : null,
     sku: data.sku as string | null,
     seoTitle: data.seo_title as string | null,
     seoDescription: data.seo_description as string | null,

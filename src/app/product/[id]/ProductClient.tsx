@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from './page.module.css';
@@ -9,6 +9,31 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useCart } from '@/context/CartContext';
 import SmartImage from '@/components/ui/SmartImage';
+
+const FAV_KEY = 'elrashaka-favorites';
+const readFavorites = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+  } catch {
+    return [];
+  }
+};
+const writeFavorites = (list: string[]) => {
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  } catch {
+    // storage blocked: nothing to remember
+  }
+  window.dispatchEvent(new Event('favorites-change'));
+};
+const subscribeFavorites = (cb: () => void) => {
+  window.addEventListener('favorites-change', cb);
+  window.addEventListener('storage', cb);
+  return () => {
+    window.removeEventListener('favorites-change', cb);
+    window.removeEventListener('storage', cb);
+  };
+};
 
 interface ProductViewClientProps {
   product: any;
@@ -36,6 +61,31 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
     Object.fromEntries(ALL_PRODUCTS.filter((p: any) => p.id !== foundProduct.id).slice(0, 3).map((p: any) => [p.id, true]))
   );
   const [cartAdded, setCartAdded] = useState(false);
+  const [shareMsg, setShareMsg] = useState('');
+  // Favourites are kept on this device (no account needed)
+  const isFavorite = useSyncExternalStore(subscribeFavorites, () => readFavorites().includes(String(foundProduct.id)), () => false);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: foundProduct.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShareMsg('تم نسخ رابط المنتج');
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return; // closed the share sheet
+      setShareMsg('انسخ الرابط من شريط العنوان');
+    }
+    setTimeout(() => setShareMsg(''), 2500);
+  };
+
+  const toggleFavorite = () => {
+    const id = String(foundProduct.id);
+    const list = readFavorites();
+    writeFavorites(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  };
 
   const { addItem } = useCart();
   const router = useRouter();
@@ -100,7 +150,11 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
         
         {/* 1. Breadcrumbs */}
         <div className={styles.breadcrumbs}>
-          <span>الرئيسية &nbsp;&nbsp;&lt;&nbsp;&nbsp; جميع المنتجات &nbsp;&nbsp;&lt;&nbsp;&nbsp;</span> 
+          <span>
+            <Link href="/">الرئيسية</Link> &nbsp;&nbsp;&lt;&nbsp;&nbsp;
+            {product.category ? <Link href={product.category.href}>{product.category.name}</Link> : <Link href="/search?q=">جميع المنتجات</Link>}
+            &nbsp;&nbsp;&lt;&nbsp;&nbsp;
+          </span>
           {product.title}
         </div>
 
@@ -132,7 +186,11 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
           
           <div className={styles.categoryRow}>
             <span className={styles.catLabel}>التصنيف: </span>
-            <span className={styles.catValue}>جميع المنتجات</span>
+            {product.category ? (
+              <Link href={product.category.href} className={styles.catValue}>{product.category.name}</Link>
+            ) : (
+              <Link href="/search?q=" className={styles.catValue}>جميع المنتجات</Link>
+            )}
           </div>
 
           <div className={styles.priceRowTop}>
@@ -146,14 +204,27 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
                 </span>
               )}
             </div>
-            <div className={styles.stockStatus}>
-              <span className={styles.dot}></span> متوفر
+            <div className={styles.stockStatus} style={product.inStock === false ? { color: '#dc2626' } : undefined}>
+              <span className={styles.dot} style={product.inStock === false ? { background: '#dc2626' } : undefined}></span>
+              {product.inStock === false ? 'نفدت الكمية' : 'متوفر'}
             </div>
           </div>
 
           <div className={styles.actionCircles}>
-            <button className={styles.circleBtn}><i className="fa-solid fa-share-nodes"></i></button>
-            <button className={styles.circleBtn}><i className="fa-regular fa-heart"></i></button>
+            <button type="button" className={styles.circleBtn} onClick={handleShare} aria-label="مشاركة المنتج" title={shareMsg || 'مشاركة'}>
+              <i className={shareMsg ? 'fa-solid fa-check' : 'fa-solid fa-share-nodes'}></i>
+            </button>
+            <button
+              type="button"
+              className={styles.circleBtn}
+              onClick={toggleFavorite}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+              style={isFavorite ? { color: '#ef4444' } : undefined}
+            >
+              <i className={isFavorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}></i>
+            </button>
+            {shareMsg && <span role="status" style={{ fontSize: '.8rem', color: 'var(--primary-dark)', alignSelf: 'center' }}>{shareMsg}</span>}
           </div>
 
           <div className={styles.purchasesStat}>
@@ -167,7 +238,7 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
             <div className={styles.bannerTextRight}>
               أو قسم فاتورتك بقيمة <b>{(product.currentPrice / 4).toFixed(2)} ر.س</b> على 4 دفعات بدون رسوم تأخير، متوافقة مع الشريعة الإسلامية <b>اعرف أكثر</b>
             </div>
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Tamara_logo.png/2560px-Tamara_logo.png.png" alt="Tamara" className={styles.bannerLogo} style={{height: '24px'}} />
+            <span className={styles.tabbyLogoBox} style={{ background: '#1d1d1b', color: '#fff', textTransform: 'lowercase' }}>tamara</span>
           </div>
 
           <div className={`${styles.banner} ${styles.tabbyBanner}`}>
@@ -195,13 +266,13 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
 
         <div className={styles.paymentMethodsGrid}>
           <div className={styles.tabbyLogoSmall}>tabby</div>
-          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Apple_Pay_logo.png" alt="Apple Pay" />
-          <i className="fa-solid fa-building-columns" style={{fontSize: '24px', color: '#666'}}></i>
-          <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg" alt="Visa" />
-          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Mada_logo.png" alt="Mada" />
+          <i className="fa-brands fa-cc-apple-pay" style={{ fontSize: '30px', color: '#111' }} aria-label="Apple Pay" />
+          <i className="fa-brands fa-cc-visa" style={{ fontSize: '30px', color: '#1a1f71' }} aria-label="Visa" />
+          <i className="fa-brands fa-cc-mastercard" style={{ fontSize: '30px', color: '#eb001b' }} aria-label="Mastercard" />
+          <span style={{ fontWeight: 800, fontSize: '.95rem', color: '#111' }}>مدى</span>
         </div>
         <div className={styles.handCardIcon}>
-          <img src="https://cdn-icons-png.flaticon.com/512/10103/10103001.png" alt="hand" style={{height: '32px'}} />
+          <i className="fa-solid fa-hand-holding-dollar" style={{ fontSize: '28px', color: 'var(--primary)' }} aria-label="الدفع عند الاستلام" />
         </div>
 
         {/* 6. Bundle Section (كمّل طلبك) */}
