@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import styles from './Header.module.css';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -18,7 +18,12 @@ export default function Header() {
   const { totalItems } = useCart();
   const { user, profile, signOut } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // A nav link is current on its own page and on pages beneath it (e.g. /blog/some-post).
+  const isCurrent = (href: string) =>
+    href === '#' ? false : href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   // Close user dropdown on outside click
   useEffect(() => {
@@ -212,15 +217,24 @@ export default function Header() {
         <div className={styles.subNav}>
           <div className="container">
             <div className={styles.subNavInner}>
-              <Link href="/" className={styles.active}>الرئيسية</Link>
-              <Link href="/new-arrivals">أحدث المنتجات</Link>
-              <Link href="#">التغذية</Link>
-              <Link href="/snacks">السناكس الصحية</Link>
-              <Link href="/detox">طرد السوائل</Link>
-              <Link href="/subscriptions">الاشتراكات</Link>
-              <Link href="/blog">المدونة</Link>
-              <Link href="/about">من نحن</Link>
-              <Link href="/contact">تواصل معنا</Link>
+              {[
+                ['/', 'الرئيسية'],
+                ['/new-arrivals', 'أحدث المنتجات'],
+                ['#', 'التغذية'],
+                ['/snacks', 'السناكس الصحية'],
+                ['/detox', 'طرد السوائل'],
+                ['/subscriptions', 'الاشتراكات'],
+                ['/blog', 'المدونة'],
+                ['/about', 'من نحن'],
+                ['/contact', 'تواصل معنا'],
+              ].map(([href, label]) => {
+                const active = isCurrent(href);
+                return (
+                  <Link key={label} href={href} className={active ? styles.active : undefined} aria-current={active ? 'page' : undefined}>
+                    {label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>

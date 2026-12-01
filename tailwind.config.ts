@@ -50,6 +50,28 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Admin panel palette (InBody-printout inspired)
+        a: {
+          ink: "#17251B",
+          "ink-2": "#3D4B40",
+          mute: "#66746A",
+          paper: "#F3F6F1",
+          sheet: "#FFFFFF",
+          leaf: "#4E7A27",
+          "leaf-dark": "#3B5C1D",
+          "leaf-tint": "#E7EFDF",
+          rule: "#D9E2D3",
+          "rule-2": "#C3CFBB",
+          amber: "#B7791F",
+          "amber-tint": "#FBF1DD",
+          danger: "#B3261E",
+          "danger-tint": "#FBE7E5",
+          info: "#2F6690",
+          "info-tint": "#E3EEF6",
+        },
+      },
+      fontFamily: {
+        admin: ["var(--font-admin)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius-tailwind)",
@@ -57,6 +79,10 @@ const config: Config = {
         sm: "calc(var(--radius-tailwind) - 4px)",
       },
       keyframes: {
+        readout: {
+          from: { transform: "scaleX(0)" },
+          to: { transform: "scaleX(1)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },

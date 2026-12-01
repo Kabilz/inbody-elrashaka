@@ -7,7 +7,7 @@ import ProductSlider from '@/components/sections/ProductSlider';
 import TestimonialsSlider from '@/components/sections/TestimonialsSlider';
 import Link from 'next/link';
 
-import { getProductsByCategory } from '@/services/db';
+import { getProductsByCategory, getSiteSetting } from '@/services/db';
 
 export default async function Home() {
   const PRODUCTS_NEW = await getProductsByCategory('new-arrivals');
@@ -15,12 +15,13 @@ export default async function Home() {
   const PRODUCTS_SUBSCRIPTIONS = await getProductsByCategory('subscriptions');
   const PRODUCTS_DETOX = await getProductsByCategory('detox');
   const PRODUCTS_SNACKS = await getProductsByCategory('snacks');
+  const heroSlides = await getSiteSetting<{ image: string; title?: string; desc?: string; link?: string }[]>('hero_slides');
   return (
     <>
       <Header />
       <main>
         {/* ═══ 3. Hero Slider ═══ */}
-        <HeroSlider />
+        <HeroSlider slides={Array.isArray(heroSlides) ? heroSlides : undefined} />
 
         {/* ═══ 4. وصل حديثاً (New Arrivals — Tab Style) ═══ */}
         <section className="container" style={{ marginBottom: '48px' }}>

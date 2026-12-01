@@ -96,7 +96,8 @@ export async function getPublishedBlogPosts() {
   const { data, error } = await supabase
     .from('blog_posts')
     .select('id, title, slug, excerpt, cover_image, published_at, created_at')
-    .eq('status', 'published')
+    .in('status', ['published', 'scheduled'])
+    .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false, nullsFirst: false });
 
   if (error) {
@@ -112,7 +113,8 @@ export async function getBlogPostBySlug(slug: string) {
     .from('blog_posts')
     .select('*')
     .eq('slug', slug)
-    .eq('status', 'published')
+    .in('status', ['published', 'scheduled'])
+    .lte('published_at', new Date().toISOString())
     .maybeSingle();
 
   if (error) {
@@ -135,4 +137,14 @@ export async function getActiveBrands() {
     return [];
   }
   return data;
+}
+
+export async function getSiteSetting<T = unknown>(key: string): Promise<T | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', key).maybeSingle();
+  if (error) {
+    console.error(`Error fetching setting ${key}:`, error);
+    return null;
+  }
+  return (data?.value ?? null) as T | null;
 }

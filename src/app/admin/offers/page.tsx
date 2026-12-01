@@ -1,88 +1,57 @@
-import { createClient } from "@/utils/supabase/server"
-import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import Link from "next/link"
-import { Plus, Edit, Trash2 } from "lucide-react"
+import Link from 'next/link';
+import { getAdminOrRedirect } from '@/lib/admin/auth';
+import { date } from '@/lib/admin/format';
+import { deleteOffer } from '@/actions/admin/sales';
+import { ConfirmAction } from '@/components/admin/client';
+import { EmptyState, LinkButton, PageHeader, Pill, TD, TH, Table, Thumb, btn, cx } from '@/components/admin/ui';
 
-export default async function OffersAdminPage() {
-  const supabase = await createClient()
-  
-  const { data: offers } = await supabase
-    .from('offers')
-    .select('*')
-    .order('created_at', { ascending: false })
+export const metadata = { title: 'العروض' };
+
+function offerState(o: { is_active: boolean | null; start_date: string | null; end_date: string | null }) {
+  const now = Date.now();
+  if (!o.is_active) return { label: 'موقوف', tone: 'mute' as const };
+  if (o.end_date && new Date(o.end_date).getTime() < now) return { label: 'انتهى', tone: 'mute' as const };
+  if (o.start_date && new Date(o.start_date).getTime() > now) return { label: 'مجدول', tone: 'info' as const };
+  return { label: 'جارٍ', tone: 'leaf' as const };
+}
+
+export default async function OffersPage() {
+  const { supabase } = await getAdminOrRedirect();
+  const { data: offers, error } = await supabase.from('offers').select('*').order('created_at', { ascending: false });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">العروض</h1>
-          <p className="text-muted-foreground mt-1">إدارة العروض الترويجية والخصومات</p>
-        </div>
-        <Button asChild className="bg-primary-tailwind hover:bg-primary-tailwind/90">
-          <Link href="/admin/offers/new">
-            <Plus className="ml-2 h-4 w-4" />
-            إضافة عرض جديد
-          </Link>
-        </Button>
-      </div>
-
-      <div className="bg-white rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-right">عنوان العرض</TableHead>
-              <TableHead className="text-right">الخصم (%)</TableHead>
-              <TableHead className="text-right">تاريخ البدء</TableHead>
-              <TableHead className="text-right">تاريخ الانتهاء</TableHead>
-              <TableHead className="text-right">الحالة</TableHead>
-              <TableHead className="text-left">الإجراءات</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {offers && offers.length > 0 ? (
-              offers.map((offer) => (
-                <TableRow key={offer.id}>
-                  <TableCell className="font-medium">{offer.title}</TableCell>
-                  <TableCell>{offer.discount_percentage ? `${offer.discount_percentage}%` : '-'}</TableCell>
-                  <TableCell>{offer.start_date ? new Date(offer.start_date).toLocaleDateString('ar-SA') : '-'}</TableCell>
-                  <TableCell>{offer.end_date ? new Date(offer.end_date).toLocaleDateString('ar-SA') : '-'}</TableCell>
-                  <TableCell>
-                    <span className={`px-2 py-1 rounded-full text-xs ${offer.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      {offer.is_active ? 'نشط' : 'غير نشط'}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-left">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/admin/offers/${offer.id}/edit`}>
-                          <Edit className="h-4 w-4 text-blue-600" />
-                        </Link>
-                      </Button>
-                      <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                  لا توجد عروض.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
-  )
+    <>
+      <PageHeader title="العروض" description="حملات موسمية ببانر ونسبة خصم ومدة محددة." actions={<LinkButton href="/admin/offers/new">إضافة عرض</LinkButton>} />
+      <section className="rounded-[10px] border border-a-rule bg-a-sheet">
+        {error ? (
+          <p role="alert" className="px-5 py-6 text-sm text-a-danger">تعذر تحميل العروض: {error.message}</p>
+        ) : offers?.length ? (
+          <Table>
+            <thead><tr><TH>العرض</TH><TH>الخصم</TH><TH>المدة</TH><TH>الحالة</TH><TH><span className="sr-only">إجراءات</span></TH></tr></thead>
+            <tbody>
+              {offers.map((o) => {
+                const s = offerState(o);
+                return (
+                  <tr key={o.id} className="hover:bg-a-paper/50">
+                    <TD><Link href={`/admin/offers/${o.id}`} className="flex items-center gap-3 font-medium hover:text-a-leaf-dark"><Thumb src={o.banner_image} alt="" />{o.title}</Link></TD>
+                    <TD>{o.discount_percentage ? `${Number(o.discount_percentage).toLocaleString('ar-SA')}٪` : <span className="text-a-mute">—</span>}</TD>
+                    <TD className="text-sm text-a-mute">{o.start_date || o.end_date ? `${date(o.start_date)} – ${date(o.end_date)}` : 'مفتوح'}</TD>
+                    <TD><Pill tone={s.tone}>{s.label}</Pill></TD>
+                    <TD>
+                      <div className="flex justify-end gap-1">
+                        <Link href={`/admin/offers/${o.id}`} className={cx(btn.ghost, btn.small)}>تعديل</Link>
+                        <ConfirmAction action={deleteOffer.bind(null, o.id)} label="حذف" title={`حذف عرض «${o.title}»؟`} body="سيختفي العرض وبانره من المتجر." confirmLabel="حذف العرض" />
+                      </div>
+                    </TD>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        ) : (
+          <EmptyState title="لا توجد عروض" body="أضف عرضاً موسمياً مثل عروض الصيف أو اليوم الوطني." action={<LinkButton href="/admin/offers/new">إضافة عرض</LinkButton>} />
+        )}
+      </section>
+    </>
+  );
 }

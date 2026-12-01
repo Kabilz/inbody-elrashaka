@@ -25,6 +25,9 @@ export default function FloatingButtons() {
   };
 
   const isProductPage = pathname?.startsWith('/product/');
+  const isAdmin = pathname?.startsWith('/admin');
+
+  if (isAdmin) return null;
 
   return (
     <>

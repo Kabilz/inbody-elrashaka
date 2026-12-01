@@ -331,3 +331,12 @@ section {
 }
 
 
+
+/* ── Admin panel: use its own typeface on form controls ── */
+.admin-root button,
+.admin-root input,
+.admin-root textarea,
+.admin-root select {
+  font-family: inherit;
+}
+.admin-root { line-height: 1.55; }

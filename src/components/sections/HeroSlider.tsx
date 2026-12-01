@@ -14,26 +14,31 @@ const SLIDES = [
   },
 ];
 
-export default function HeroSlider() {
+type HeroSlide = { image: string; title?: string; desc?: string; link?: string };
+
+export default function HeroSlider({ slides }: { slides?: HeroSlide[] }) {
+  const SLIDES_LIST = slides?.length
+    ? slides.map((s, i) => ({ id: i, image: s.image, title: s.title ?? '', desc: s.desc ?? '', btnLink: s.link || '/' }))
+    : SLIDES;
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrent(prev => (prev + 1) % SLIDES.length);
+      setCurrent(prev => (prev + 1) % SLIDES_LIST.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [SLIDES_LIST.length]);
 
   const goTo = (idx: number) => {
     setCurrent(idx);
   };
 
   const prev = () => {
-    setCurrent(prev => (prev - 1 + SLIDES.length) % SLIDES.length);
+    setCurrent(prev => (prev - 1 + SLIDES_LIST.length) % SLIDES_LIST.length);
   };
 
   const next = () => {
-    setCurrent(prev => (prev + 1) % SLIDES.length);
+    setCurrent(prev => (prev + 1) % SLIDES_LIST.length);
   };
 
   return (
@@ -42,7 +47,7 @@ export default function HeroSlider() {
         className={styles.track}
         style={{ transform: `translateX(${current * 100}%)` }}
       >
-        {SLIDES.map((slide) => (
+        {SLIDES_LIST.map((slide) => (
           <div key={slide.id} className={styles.slide}>
             <Link href={slide.btnLink || '#'}>
               <img src={slide.image} alt={slide.title || 'Slide'} loading="eager" />
@@ -59,7 +64,7 @@ export default function HeroSlider() {
       </button>
 
       <div className={styles.dots} role="tablist">
-        {SLIDES.map((_, idx) => (
+        {SLIDES_LIST.map((_, idx) => (
           <button
             key={idx}
             className={`${styles.dot} ${idx === current ? styles.dotActive : ''}`}

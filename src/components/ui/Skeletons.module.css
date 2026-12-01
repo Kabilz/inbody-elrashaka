@@ -1,0 +1,99 @@
+/* Shimmer: a pale-green sweep moving right → left, the reading direction of the store. */
+.bone {
+  display: block;
+  border-radius: 6px;
+  background-color: var(--bg-grey);
+  background-image: linear-gradient(
+    270deg,
+    transparent 0%,
+    var(--primary-pale) 35%,
+    rgba(255, 255, 255, 0.85) 50%,
+    var(--primary-pale) 65%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: sweep 1.4s ease-in-out infinite;
+}
+
+[data-theme='dark'] .bone {
+  background-image: linear-gradient(270deg, transparent 0%, rgba(255, 255, 255, 0.06) 50%, transparent 100%);
+}
+
+@keyframes sweep {
+  from { background-position: -120% 0; }
+  to { background-position: 220% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone { animation: none; background-image: none; }
+}
+
+.page {
+  padding: 40px 0 80px;
+  min-height: calc(100vh - var(--header-h));
+}
+
+/* Section title with the short green underline the real titles have */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+/* Product card: same 1.5px primary-tinted outline as ProductCard */
+.card {
+  border: 1.5px solid var(--primary-pale);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-white);
+}
+
+.cardBody {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.square { aspect-ratio: 1 / 1; border-radius: 0; }
+
+/* Product detail */
+.product {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px 20px 80px;
+  display: grid;
+  gap: 14px;
+}
+
+.thumbs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Article */
+.article {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  padding: 32px 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.hero {
+  height: 120px;
+  border-radius: 0;
+  margin-bottom: 32px;
+}
+
+/* Visually hidden live text for screen readers */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

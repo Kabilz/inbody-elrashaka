@@ -1,84 +1,54 @@
-import { createClient } from "@/utils/supabase/server"
-import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import Link from "next/link"
-import { Plus, Edit, Trash2 } from "lucide-react"
+import Link from 'next/link';
+import { getAdminOrRedirect } from '@/lib/admin/auth';
+import { POST_STATUS, date } from '@/lib/admin/format';
+import { deletePost } from '@/actions/admin/content';
+import { ConfirmAction } from '@/components/admin/client';
+import { EmptyState, LinkButton, PageHeader, Pill, TD, TH, Table, Thumb, btn, cx } from '@/components/admin/ui';
+
+export const metadata = { title: 'المدونة' };
 
 export default async function BlogAdminPage() {
-  const supabase = await createClient()
-  
-  const { data: posts } = await supabase
+  const { supabase } = await getAdminOrRedirect();
+  const { data: posts, error } = await supabase
     .from('blog_posts')
-    .select('*')
-    .order('created_at', { ascending: false })
+    .select('id, title, slug, status, published_at, updated_at, cover_image')
+    .order('updated_at', { ascending: false });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">المقالات (المدونة)</h1>
-          <p className="text-muted-foreground mt-1">إدارة المحتوى والمقالات في المتجر</p>
-        </div>
-        <Button asChild className="bg-primary-tailwind hover:bg-primary-tailwind/90">
-          <Link href="/admin/blog/new">
-            <Plus className="ml-2 h-4 w-4" />
-            إضافة مقال جديد
-          </Link>
-        </Button>
-      </div>
-
-      <div className="bg-white rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-right">عنوان المقال</TableHead>
-              <TableHead className="text-right">تاريخ النشر</TableHead>
-              <TableHead className="text-right">الحالة</TableHead>
-              <TableHead className="text-left">الإجراءات</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {posts && posts.length > 0 ? (
-              posts.map((post) => (
-                <TableRow key={post.id}>
-                  <TableCell className="font-medium">{post.title}</TableCell>
-                  <TableCell>{post.published_at ? new Date(post.published_at).toLocaleDateString('ar-SA') : 'غير محدد'}</TableCell>
-                  <TableCell>
-                    <span className={`px-2 py-1 rounded-full text-xs ${post.status === 'published' ? 'bg-green-100 text-green-700' : post.status === 'scheduled' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>
-                      {post.status === 'published' ? 'منشور' : post.status === 'scheduled' ? 'مجدول' : 'مسودة'}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-left">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/admin/blog/${post.id}/edit`}>
-                          <Edit className="h-4 w-4 text-blue-600" />
-                        </Link>
-                      </Button>
-                      <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                  لا توجد مقالات منشورة.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
-  )
+    <>
+      <PageHeader title="المدونة" description="مقالات التغذية والوصفات التي تظهر في صفحة المدونة." actions={<LinkButton href="/admin/blog/new">كتابة مقال</LinkButton>} />
+      <section className="rounded-[10px] border border-a-rule bg-a-sheet">
+        {error ? (
+          <p role="alert" className="px-5 py-6 text-sm text-a-danger">تعذر تحميل المقالات: {error.message}</p>
+        ) : posts?.length ? (
+          <Table>
+            <thead><tr><TH>المقال</TH><TH>الحالة</TH><TH>تاريخ النشر</TH><TH>آخر تعديل</TH><TH><span className="sr-only">إجراءات</span></TH></tr></thead>
+            <tbody>
+              {posts.map((p) => {
+                const st = POST_STATUS[p.status] ?? POST_STATUS.draft;
+                const live = p.status === 'published';
+                return (
+                  <tr key={p.id} className="hover:bg-a-paper/50">
+                    <TD><Link href={`/admin/blog/${p.id}`} className="flex items-center gap-3 font-medium hover:text-a-leaf-dark"><Thumb src={p.cover_image} alt="" /><span className="max-w-[40ch]">{p.title}</span></Link></TD>
+                    <TD><Pill tone={st.tone}>{st.label}</Pill></TD>
+                    <TD className="text-a-mute">{date(p.published_at)}</TD>
+                    <TD className="text-a-mute">{date(p.updated_at)}</TD>
+                    <TD>
+                      <div className="flex justify-end gap-1">
+                        {live && <Link href={`/blog/${p.slug}`} target="_blank" className={cx(btn.ghost, btn.small)}>عرض</Link>}
+                        <Link href={`/admin/blog/${p.id}`} className={cx(btn.ghost, btn.small)}>تعديل</Link>
+                        <ConfirmAction action={deletePost.bind(null, p.id)} label="حذف" title={`حذف «${p.title}»؟`} body="سيُحذف المقال نهائياً. لإخفائه فقط غيّر حالته إلى مسودة." confirmLabel="حذف المقال" />
+                      </div>
+                    </TD>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        ) : (
+          <EmptyState title="لا توجد مقالات بعد" body="المقالات المفيدة تجلب زواراً من محركات البحث وتبني ثقة العملاء." action={<LinkButton href="/admin/blog/new">كتابة مقال</LinkButton>} />
+        )}
+      </section>
+    </>
+  );
 }
