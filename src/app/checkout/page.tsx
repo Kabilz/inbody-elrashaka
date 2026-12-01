@@ -1,0 +1,208 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import OrderSummary from '@/components/cart/OrderSummary';
+import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { createClient } from '@/utils/supabase/client';
+import s from './Checkout.module.css';
+
+const CITIES = ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'تبوك', 'بريدة', 'أبها', 'خميس مشيط', 'حائل', 'جازان', 'نجران', 'الأحساء', 'ينبع', 'القطيف', 'الجبيل'];
+
+type Fields = { full_name: string; phone: string; city: string; address_line1: string; notes: string };
+type Errors = Partial<Record<keyof Fields, string>>;
+
+function validate(f: Fields): Errors {
+  const e: Errors = {};
+  if (!f.full_name.trim()) e.full_name = 'اكتب الاسم الكامل';
+  const phone = f.phone.replace(/[\s-]/g, '');
+  if (!/^(05\d{8}|\+?9665\d{8})$/.test(phone)) e.phone = 'رقم جوال سعودي، مثل 05XXXXXXXX';
+  if (!f.city.trim()) e.city = 'اختر المدينة';
+  if (f.address_line1.trim().length < 5) e.address_line1 = 'اكتب الحي والشارع ورقم المبنى';
+  return e;
+}
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const { items, couponCode, clearCart, syncItems } = useCart();
+  const { user, profile, loading: authLoading } = useAuth();
+  const [fields, setFields] = useState<Fields>({ full_name: '', phone: '', city: '', address_line1: '', notes: '' });
+  const [errors, setErrors] = useState<Errors>({});
+  const [submitError, setSubmitError] = useState('');
+  const [placing, setPlacing] = useState(false);
+  const [priceNotice, setPriceNotice] = useState('');
+  const synced = useRef(false);
+  const prefilled = useRef(false);
+
+  // Prefill name and phone from the account
+  useEffect(() => {
+    if (profile && !prefilled.current) {
+      prefilled.current = true;
+      setFields((f) => ({ ...f, full_name: f.full_name || profile.fullName || '', phone: f.phone || profile.phone || '' }));
+    }
+  }, [profile]);
+
+  // Make sure the cart shows today's prices before the customer pays
+  useEffect(() => {
+    if (synced.current || items.length === 0) return;
+    synced.current = true;
+    createClient()
+      .from('products')
+      .select('id, price, sale_price, is_active')
+      .in('id', items.map((i) => i.id))
+      .then(({ data }) => {
+        if (!data) return;
+        const current: Record<string, { price: number; oldPrice?: number } | null> = {};
+        for (const i of items) {
+          const p = data.find((d) => d.id === i.id);
+          current[i.id] = p && p.is_active ? { price: Number(p.sale_price ?? p.price), oldPrice: p.sale_price ? Number(p.price) : undefined } : null;
+        }
+        const changed = items.some((i) => current[i.id] === null || current[i.id]!.price !== i.currentPrice);
+        if (changed) {
+          syncItems(current);
+          setPriceNotice('تم تحديث السلة بأحدث الأسعار والمنتجات المتوفرة. راجع الإجمالي قبل التأكيد.');
+        }
+      });
+  }, [items, syncItems]);
+
+  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    setFields((f) => ({ ...f, [k]: e.target.value }));
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+  };
+
+  const placeOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitError('');
+    const found = validate(fields);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      document.getElementById(Object.keys(found)[0])?.focus();
+      return;
+    }
+    setPlacing(true);
+    const { data, error } = await createClient().rpc('place_order', {
+      p_items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
+      p_coupon: couponCode || null,
+      p_address: { ...fields, phone: fields.phone.replace(/[\s-]/g, '') },
+    });
+    if (error) {
+      setPlacing(false);
+      setSubmitError(error.message || 'تعذر إتمام الطلب، حاول مرة أخرى');
+      return;
+    }
+    const result = data as { order_number: number };
+    clearCart();
+    router.replace(`/checkout/success?order=${result.order_number}`);
+  };
+
+  if (items.length === 0 && !placing) {
+    return (
+      <>
+        <Header />
+        <main className={s.page}>
+          <div className={s.empty}>
+            <h1>سلتك فارغة</h1>
+            <p>أضف منتجات إلى السلة أولاً، ثم أكمل الطلب من هنا.</p>
+            <Link href="/" className={s.primaryBtn}>تصفح المنتجات</Link>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Header />
+      <main className={s.page}>
+        <div className="container">
+          <h1 className={s.title}>إتمام الطلب</h1>
+
+          <div className={s.layout}>
+            <section className={s.card} aria-labelledby="shipping-title">
+              {authLoading ? (
+                <p className={s.muted} role="status">جارٍ التحقق من الحساب…</p>
+              ) : !user ? (
+                <div className={s.loginPrompt}>
+                  <h2 id="shipping-title">سجّل الدخول لإكمال الطلب</h2>
+                  <p>نحتاج حسابك لنرسل لك تحديثات الطلب ونحفظه في سجل طلباتك.</p>
+                  <div className={s.actions}>
+                    <Link href="/login?next=/checkout" className={s.primaryBtn}>تسجيل الدخول</Link>
+                    <Link href="/register" className={s.secondaryBtn}>إنشاء حساب جديد</Link>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={placeOrder} noValidate>
+                  <h2 id="shipping-title" className={s.sectionTitle}>بيانات الشحن</h2>
+
+                  <div className={s.grid}>
+                    <div className={s.field}>
+                      <label htmlFor="full_name">الاسم الكامل</label>
+                      <input id="full_name" value={fields.full_name} onChange={set('full_name')} autoComplete="name" aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? 'full_name-err' : undefined} />
+                      {errors.full_name && <p id="full_name-err" className={s.err}>{errors.full_name}</p>}
+                    </div>
+                    <div className={s.field}>
+                      <label htmlFor="phone">رقم الجوال</label>
+                      <input id="phone" value={fields.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" dir="ltr" placeholder="05XXXXXXXX" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'phone-err' : undefined} />
+                      {errors.phone && <p id="phone-err" className={s.err}>{errors.phone}</p>}
+                    </div>
+                    <div className={s.field}>
+                      <label htmlFor="city">المدينة</label>
+                      <input id="city" list="cities" value={fields.city} onChange={set('city')} autoComplete="address-level2" aria-invalid={!!errors.city} aria-describedby={errors.city ? 'city-err' : undefined} />
+                      <datalist id="cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
+                      {errors.city && <p id="city-err" className={s.err}>{errors.city}</p>}
+                    </div>
+                    <div className={`${s.field} ${s.wide}`}>
+                      <label htmlFor="address_line1">العنوان</label>
+                      <input id="address_line1" value={fields.address_line1} onChange={set('address_line1')} autoComplete="street-address" placeholder="الحي، الشارع، رقم المبنى" aria-invalid={!!errors.address_line1} aria-describedby={errors.address_line1 ? 'address_line1-err' : undefined} />
+                      {errors.address_line1 && <p id="address_line1-err" className={s.err}>{errors.address_line1}</p>}
+                    </div>
+                    <div className={`${s.field} ${s.wide}`}>
+                      <label htmlFor="notes">ملاحظات للتوصيل <span className={s.muted}>(اختياري)</span></label>
+                      <textarea id="notes" rows={2} value={fields.notes} onChange={set('notes')} />
+                    </div>
+                  </div>
+
+                  <h2 className={s.sectionTitle}>طريقة الدفع</h2>
+                  <label className={s.payOption}>
+                    <input type="radio" name="payment" defaultChecked readOnly />
+                    <span>
+                      <b>الدفع عند الاستلام</b>
+                      <span className={s.muted}>ادفع نقداً أو بالبطاقة لمندوب التوصيل. سنتواصل معك لتأكيد الطلب.</span>
+                    </span>
+                  </label>
+
+                  {priceNotice && <p className={s.notice} role="status">{priceNotice}</p>}
+                  {submitError && <p className={s.submitErr} role="alert">{submitError}</p>}
+
+                  <button type="submit" className={s.primaryBtn} disabled={placing} aria-busy={placing}>
+                    {placing ? 'جارٍ تأكيد الطلب…' : 'تأكيد الطلب'}
+                  </button>
+                </form>
+              )}
+            </section>
+
+            <aside>
+              <OrderSummary>
+                <ul className={s.items}>
+                  {items.map((i) => (
+                    <li key={i.id}>
+                      <span>{i.title} <span className={s.muted}>× {i.quantity.toLocaleString('ar-SA')}</span></span>
+                      <span>{(i.currentPrice * i.quantity).toLocaleString('ar-SA')} ر.س</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/cart" className={s.backLink}>تعديل السلة</Link>
+              </OrderSummary>
+            </aside>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

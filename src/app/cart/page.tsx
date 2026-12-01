@@ -6,9 +6,10 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useCart } from '@/context/CartContext';
 import styles from './page.module.css';
+import OrderSummary from '@/components/cart/OrderSummary';
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
+  const { items, removeItem, updateQuantity, clearCart, totalItems } = useCart();
 
   if (items.length === 0) {
     return (
@@ -107,55 +108,25 @@ export default function CartPage() {
             </button>
           </div>
 
-          {/* Order Summary */}
-          <div className={styles.orderSummary}>
-            <h3 className={styles.summaryTitle}>ملخص الطلب</h3>
+          {/* Order Summary: shipping and coupons from the admin settings */}
+          <div>
+            <OrderSummary>
+              <div className={styles.paymentBadges} aria-label="وسائل الدفع">
+                <span className={styles.tabbyBox}>tabby</span>
+                <i className="fa-brands fa-cc-apple-pay" style={{ fontSize: '1.6rem' }} aria-label="Apple Pay" />
+                <i className="fa-brands fa-cc-visa" style={{ fontSize: '1.6rem' }} aria-label="Visa" />
+                <i className="fa-brands fa-cc-mastercard" style={{ fontSize: '1.6rem' }} aria-label="Mastercard" />
+                <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>مدى</span>
+              </div>
 
-            <div className={styles.summaryRow}>
-              <span>المجموع الجزئي</span>
-              <span>{totalPrice.toLocaleString('ar-EG')} ر.س</span>
-            </div>
-            <div className={styles.summaryRow}>
-              <span>الشحن</span>
-              <span className={styles.freeShipping}>مجاني</span>
-            </div>
-            <div className={`${styles.summaryRow} ${styles.summaryTotal}`}>
-              <span>الإجمالي</span>
-              <span>{totalPrice.toLocaleString('ar-EG')} ر.س</span>
-            </div>
+              <Link href="/checkout" className={styles.checkoutBtn}>
+                <i className="fa-solid fa-lock"></i> إتمام الطلب
+              </Link>
 
-            <div className={styles.paymentBadges}>
-              <div className={styles.tabbyBox}>tabby</div>
-              <img
-                src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Apple_Pay_logo.png"
-                alt="Apple Pay"
-                style={{height: '18px'}}
-              />
-              <img
-                src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg"
-                alt="Visa"
-                style={{height: '18px'}}
-              />
-              <img
-                src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Mada_logo.png"
-                alt="Mada"
-                style={{height: '18px'}}
-              />
-            </div>
-
-            <button className={styles.checkoutBtn}>
-              <i className="fa-solid fa-lock"></i> إتمام الطلب
-            </button>
-
-            <Link href="/" className={styles.continueShoppingLink}>
-              <i className="fa-solid fa-arrow-right"></i> متابعة التسوق
-            </Link>
-
-            {/* Tamara/Tabby Note */}
-            <div className={styles.bnplNote}>
-              <i className="fa-solid fa-circle-info"></i>
-              يمكنك الدفع على <b>4 أقساط</b> بدون فوائد عبر تمارا أو تابي
-            </div>
+              <Link href="/" className={styles.continueShoppingLink}>
+                <i className="fa-solid fa-arrow-right"></i> متابعة التسوق
+              </Link>
+            </OrderSummary>
           </div>
         </div>
       </main>

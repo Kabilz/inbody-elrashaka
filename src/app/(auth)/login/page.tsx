@@ -52,7 +52,9 @@ export default function LoginPage() {
       }
 
       // Successful login
-      router.push('/');
+      // Return to where the customer came from (e.g. /checkout), same-site paths only
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/');
       router.refresh();
     } catch (err: any) {
       setError('تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت');

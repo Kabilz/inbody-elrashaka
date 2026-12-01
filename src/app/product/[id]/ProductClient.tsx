@@ -31,11 +31,10 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
   
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [bundleChecked, setBundleChecked] = useState<{ [key: string]: boolean }>({
-    '2': true,
-    '3': true,
-    '4': true
-  });
+  // Every suggested product starts ticked (keys are the real product ids)
+  const [bundleChecked, setBundleChecked] = useState<{ [key: string]: boolean }>(() =>
+    Object.fromEntries(ALL_PRODUCTS.filter((p: any) => p.id !== foundProduct.id).slice(0, 3).map((p: any) => [p.id, true]))
+  );
   const [cartAdded, setCartAdded] = useState(false);
 
   const { addItem } = useCart();
@@ -71,6 +70,16 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
   // Get related products for bundle and slider — these are passed in from the Server Component
   const relatedProducts = ALL_PRODUCTS.filter((p: any) => p.id !== product.id).slice(0, 4);
   const bundleProducts = relatedProducts.slice(0, 3);
+
+  const handleAddBundle = () => {
+    addItem({ id: String(product.id), title: product.title, image: product.image, currentPrice: product.currentPrice, oldPrice: product.oldPrice });
+    for (const p of bundleProducts) {
+      if (bundleChecked[p.id]) {
+        addItem({ id: String(p.id), title: p.title, image: p.image, currentPrice: p.currentPrice, oldPrice: p.oldPrice });
+      }
+    }
+    router.push('/cart');
+  };
 
   const handleBundleCheck = (id: string | number) => {
     setBundleChecked(prev => ({
@@ -226,7 +235,7 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
             ))}
           </div>
 
-          <button className={styles.bundleAddBtn}>
+          <button className={styles.bundleAddBtn} onClick={handleAddBundle}>
             أضف للسلة معاً بـ {bundleTotal.toLocaleString('ar-EG')} <span className={styles.currencySmallWhite}>ر.س</span>
           </button>
         </div>

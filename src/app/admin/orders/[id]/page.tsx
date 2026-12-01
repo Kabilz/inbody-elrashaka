@@ -9,7 +9,7 @@ import { OrderUpdateForm } from './OrderUpdateForm';
 
 export const metadata = { title: 'تفاصيل الطلب' };
 
-type Address = { full_name?: string; phone?: string; address_line1?: string; address_line2?: string; city?: string; state?: string; postal_code?: string; country?: string };
+type Address = { notes?: string; full_name?: string; phone?: string; address_line1?: string; address_line2?: string; city?: string; state?: string; postal_code?: string; country?: string };
 
 const NEXT_STEP: Record<string, { to: string; label: string }> = {
   pending: { to: 'confirmed', label: 'تأكيد الطلب' },
@@ -120,6 +120,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 {ship.address_line1 && <p>{ship.address_line1}</p>}
                 {ship.address_line2 && <p>{ship.address_line2}</p>}
                 <p>{[ship.city, ship.state, ship.postal_code].filter(Boolean).join('، ')}</p>
+                {ship.notes && <p className="mt-2 rounded-md bg-a-amber-tint px-3 py-2 text-a-ink-2">ملاحظة العميل: {ship.notes}</p>}
                 {ship.phone && (
                   <p className="pt-2">
                     <a href={`tel:${ship.phone}`} className="text-a-leaf-dark hover:underline" dir="ltr">{ship.phone}</a>

@@ -1,0 +1,123 @@
+.summary {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.loading {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 12px 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.discount { color: var(--primary-dark); font-weight: 700; }
+.free { color: var(--primary); font-weight: 700; }
+
+.hint {
+  margin: -6px 0 0;
+  font-size: 0.82rem;
+  color: var(--primary-dark);
+  background: var(--primary-pale);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.total {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  padding-top: 14px;
+  border-top: 2px solid var(--border);
+}
+
+.coupon { padding-top: 4px; }
+
+.couponLabel {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.couponRow { display: flex; gap: 8px; }
+
+.couponInput {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  background: var(--bg-white);
+  color: var(--text-main);
+}
+
+.couponInput:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.couponInput[aria-invalid='true'] { border-color: #dc2626; }
+
+.applyBtn {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--primary-dark);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.applyBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+.applyBtn:focus-visible, .linkBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.couponApplied {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--primary-dark);
+  background: var(--primary-pale);
+  border: 1px dashed var(--primary);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.error {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #dc2626;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.linkBtn {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  padding: 0;
+}
