@@ -1,6 +1,7 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { STORE_TAG } from '@/lib/storeCache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { type ActionState, dbError, fail, list, num, optStr, slugify, str } from '@/lib/admin/form';
@@ -42,6 +43,7 @@ export async function savePost(id: string | null, _: ActionState, fd: FormData):
     ? await supabase.from('blog_posts').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id)
     : await supabase.from('blog_posts').insert(row);
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/blog', 'layout');
   revalidatePath('/admin/blog');
   redirect(`/admin/blog?flash=${encodeURIComponent(status === 'published' ? 'تم نشر المقال' : 'تم حفظ المقال')}`);
@@ -51,6 +53,7 @@ export async function deletePost(id: string): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from('blog_posts').delete().eq('id', id);
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/blog', 'layout');
   revalidatePath('/admin/blog');
   return { ok: true, message: 'تم حذف المقال' };
@@ -75,6 +78,7 @@ export async function saveHeroSlides(_: ActionState, fd: FormData): Promise<Acti
 
   const { error } = await supabase.from('site_settings').upsert({ key: 'hero_slides', value: slides, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   return { ok: true, message: 'تم تحديث شرائح الصفحة الرئيسية' };
 }
@@ -118,6 +122,7 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
   };
   const { error } = await supabase.from('site_settings').upsert({ key: 'store', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   return { ok: true, message: 'تم حفظ إعدادات المتجر' };
 }

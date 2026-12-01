@@ -1,11 +1,16 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { STORE_TAG } from '@/lib/storeCache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { type ActionState, bool, dbError, fail, list, num, optStr, slugify, str } from '@/lib/admin/form';
 
-const refreshStore = () => revalidatePath('/', 'layout');
+/** Expire cached store pages so the change shows on the next visit. */
+const refreshStore = () => {
+  updateTag(STORE_TAG);
+  revalidatePath('/', 'layout');
+};
 
 /* ── Products ───────────────────────────────────────── */
 

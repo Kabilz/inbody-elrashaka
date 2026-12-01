@@ -1,8 +1,18 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CategoryResults from '../category/[id]/CategoryResults';
 import { getProductsByCategory } from '@/services/db';
+
+// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: 'عروض الصيف',
+  description: 'خصومات وعروض الصيف على منتجات التنحيف والمكملات في روح الرشاقة.',
+  alternates: { canonical: '/summer-offers' },
+};
 
 export default async function SummerOffersPage() {
   const products = await getProductsByCategory('summer-offers');

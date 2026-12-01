@@ -8,6 +8,7 @@ import ProductSlider from '@/components/sections/ProductSlider';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useCart } from '@/context/CartContext';
+import SmartImage from '@/components/ui/SmartImage';
 
 interface ProductViewClientProps {
   product: any;
@@ -99,7 +100,7 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
           <img src="/logo.png" alt="Brand Logo" className={styles.brandLogo} />
           
           <div className={styles.mainImage}>
-            <img src={product.images[activeImageIndex]} alt={product.title} />
+            <SmartImage src={product.images[activeImageIndex]} alt={product.title} fill sizes="(max-width: 800px) 100vw, 800px" priority />
             <div className={styles.badgePlus}><i className="fa-solid fa-plus"></i></div>
           </div>
           
@@ -110,7 +111,7 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
                 className={`${styles.thumbnail} ${activeImageIndex === index ? styles.active : ''}`}
                 onClick={() => setActiveImageIndex(index)}
               >
-                <img src={img} alt={`Thumbnail ${index + 1}`} loading="lazy" />
+                <SmartImage src={img} alt={`${product.title}، صورة ${index + 1}`} width={70} height={70} sizes="70px" />
               </div>
             ))}
           </div>

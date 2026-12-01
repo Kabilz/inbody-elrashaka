@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import InfoPage, { infoStyles as s } from '@/components/layout/InfoPage';
 
-export const metadata: Metadata = { title: 'التقسيط عبر تابي | روح الرشاقة' };
+export const metadata: Metadata = {
+  title: 'التقسيط عبر تابي',
+  description: 'اشترِ من روح الرشاقة وقسّط على 4 دفعات بدون فوائد عبر تابي: الأسئلة الشائعة.',
+  alternates: { canonical: '/tabby' },
+};
 
 const FAQ = [
   {

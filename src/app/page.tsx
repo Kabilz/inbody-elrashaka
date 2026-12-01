@@ -6,8 +6,13 @@ import ProductCard from '@/components/ui/ProductCard';
 import ProductSlider from '@/components/sections/ProductSlider';
 import TestimonialsSlider from '@/components/sections/TestimonialsSlider';
 import Link from 'next/link';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 import { getProductsByCategory, getSiteSetting } from '@/services/db';
+import SmartImage from '@/components/ui/SmartImage';
+
+// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 600;
 
 export default async function Home() {
   const PRODUCTS_NEW = await getProductsByCategory('new-arrivals');
@@ -18,6 +23,23 @@ export default async function Home() {
   const heroSlides = await getSiteSetting<{ image: string; title?: string; desc?: string; link?: string }[]>('hero_slides');
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Store',
+            name: SITE_NAME,
+            description: SITE_DESCRIPTION,
+            url: SITE_URL,
+            logo: `${SITE_URL}/logo.png`,
+            image: `${SITE_URL}/logo.png`,
+            telephone: '+966591640335',
+            priceRange: '$$',
+            address: { '@type': 'PostalAddress', addressCountry: 'SA' },
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       <Header />
       <main>
         {/* ═══ 3. Hero Slider ═══ */}
@@ -65,12 +87,12 @@ export default async function Home() {
         <section className="container" style={{ marginBottom: '48px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
             <a href="https://wa.me/966591640335" className="promo-banner" style={{ aspectRatio: '3/2' }}>
-              <img src="/fahs.png" alt="احجز موعدك الآن" />
+              <SmartImage src="/fahs.png" alt="احجز موعدك الآن" fill sizes="(max-width: 1320px) 100vw, 1272px" />
 
               <div className="overlay"><span>احجز موعدك الآن</span></div>
             </a>
             <a href="#" className="promo-banner" style={{ aspectRatio: '3/2' }}>
-              <img src="https://cdn.salla.sa/form-builder/Z2xglame49H8jSFFYc1ee3Ne5GVx7jFw9m2w2dfC.webp" alt="سناب" />
+              <SmartImage src="https://cdn.salla.sa/form-builder/Z2xglame49H8jSFFYc1ee3Ne5GVx7jFw9m2w2dfC.webp" alt="تابعنا على سناب شات" fill sizes="(max-width: 1320px) 100vw, 1272px" />
 
             </a>
           </div>
@@ -102,9 +124,13 @@ export default async function Home() {
         {/* ═══ 8. Full-width Banner ═══ */}
         <section className="container" style={{ marginBottom: '48px' }}>
           <a href="#" className="promo-banner">
-            <img
+            <SmartImage
               src="https://cdn.salla.sa/form-builder/8mH1xr0ItDnUFturQGOnSWiB4hTaO1G62w6O5bPn.webp"
               alt="عروض حصرية"
+              width={1600}
+              height={600}
+              sizes="(max-width: 1320px) 100vw, 1272px"
+              style={{ width: '100%', height: 'auto' }}
             />
             {/* <div className="overlay"><span>احجز موعدك الآن</span></div> */}
           </a>
@@ -120,9 +146,13 @@ export default async function Home() {
         {/* ═══ 10. Another Full-width Banner ═══ */}
         <section className="container" style={{ marginBottom: '48px' }}>
           <a href="#" className="promo-banner">
-            <img
+            <SmartImage
               src="https://cdn.salla.sa/form-builder/rPhNVi1IUbK2HQFOF5k4DQoWKJw90dgXySKe35BY.jpg"
               alt="عروض خاصة"
+              width={1600}
+              height={600}
+              sizes="(max-width: 1320px) 100vw, 1272px"
+              style={{ width: '100%', height: 'auto' }}
             />
             {/* <div className="overlay"><span>احجز موعدك الآن</span></div> */}
           </a>

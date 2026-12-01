@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import InfoPage, { infoStyles as s } from '@/components/layout/InfoPage';
 
-export const metadata: Metadata = { title: 'من نحن | روح الرشاقة' };
+export const metadata: Metadata = {
+  title: 'من نحن',
+  description: 'تعرّف على مركز روح الرشاقة: خبراء تغذية، فحص InBody، وأنظمة غذائية ومنتجات تساعدك على الوصول لوزنك المثالي.',
+  alternates: { canonical: '/about' },
+};
 
 export default function AboutPage() {
   return (

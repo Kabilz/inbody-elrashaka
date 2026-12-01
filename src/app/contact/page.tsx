@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import InfoPage, { infoStyles as s } from '@/components/layout/InfoPage';
 
-export const metadata: Metadata = { title: 'تواصل معنا | روح الرشاقة' };
+export const metadata: Metadata = {
+  title: 'تواصل معنا',
+  description: 'تواصل مع روح الرشاقة عبر واتساب أو الهاتف، أو احجز موعد فحص مجاني مع أخصائي تغذية.',
+  alternates: { canonical: '/contact' },
+};
 
 const CHANNELS = [
   {

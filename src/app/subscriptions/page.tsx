@@ -1,8 +1,18 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CategoryResults from '../category/[id]/CategoryResults';
 import { getProductsByCategory } from '@/services/db';
+
+// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: 'الاشتراكات والأنظمة الغذائية',
+  description: 'اشتراكات متابعة مع أخصائي تغذية وأنظمة غذائية للتنحيف وبناء العضلات.',
+  alternates: { canonical: '/subscriptions' },
+};
 
 export default async function SubscriptionsPage() {
   const products = await getProductsByCategory('subscriptions');

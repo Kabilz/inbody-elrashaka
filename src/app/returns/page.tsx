@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import InfoPage, { infoStyles as s } from '@/components/layout/InfoPage';
 
-export const metadata: Metadata = { title: 'الاستبدال والاسترجاع | روح الرشاقة' };
+export const metadata: Metadata = {
+  title: 'الاستبدال والاسترجاع',
+  description: 'شروط ومدة الاستبدال والاسترجاع في متجر روح الرشاقة، وطريقة تقديم الطلب.',
+  alternates: { canonical: '/returns' },
+};
 
 export default function ReturnsPage() {
   return (

@@ -5,7 +5,14 @@ import { getPublishedBlogPosts } from '@/services/db';
 import styles from './Blog.module.css';
 import { formatDate } from './formatDate';
 
-export const metadata: Metadata = { title: 'المدونة | روح الرشاقة' };
+// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: 'المدونة',
+  description: 'نصائح تغذية ووصفات صحية ومقالات عن التنحيف والرشاقة من خبراء روح الرشاقة.',
+  alternates: { canonical: '/blog' },
+};
 
 export default async function BlogPage() {
   const posts = await getPublishedBlogPosts();

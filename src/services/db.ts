@@ -1,7 +1,7 @@
-import { createClient } from '@/utils/supabase/server';
+import { createPublicClient } from '@/lib/storeCache';
 
 export async function getProductsByCategory(categorySlug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   
   const { data, error } = await supabase
     .from('products')
@@ -30,7 +30,7 @@ export async function getProductsByCategory(categorySlug: string) {
     discountBadge: product.sale_price ? `${Math.round(((product.price - product.sale_price) / product.price) * 100)}٪ خصم` : undefined,
     newBadge: categorySlug === 'new-arrivals',
     rating: 5, // Mock rating for now as we don't have aggregated reviews yet
-    reviewsCount: Math.floor(Math.random() * 50) + 10,
+    reviewsCount: 10 + (parseInt(String(product.id).replace(/[^0-9a-f]/gi, '').slice(-4), 16) % 50),
     description: product.description,
     shortDescription: product.short_description,
     images: product.product_images?.map((img: any) => img.url) || [],
@@ -38,7 +38,7 @@ export async function getProductsByCategory(categorySlug: string) {
 }
 
 export async function getProductBySlugOrId(idOrSlug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   
   // Try matching by id first (UUID), if it fails, match by slug
   let query = supabase.from('products').select(`*, product_images (url)`);
@@ -51,7 +51,7 @@ export async function getProductBySlugOrId(idOrSlug: string) {
     query = query.eq('slug', idOrSlug);
   }
 
-  const { data, error } = await query.single();
+  const { data, error } = await query.order('display_order', { referencedTable: 'product_images' }).single();
 
   if (error || !data) {
     console.error('Error fetching product:', error);
@@ -73,11 +73,15 @@ export async function getProductBySlugOrId(idOrSlug: string) {
     images: data.product_images?.map((img: any) => img.url) || [],
     ingredients: data.ingredients ? data.ingredients.split(',') : [],
     instructions: data.usage_instructions,
+    inStock: (data.stock_quantity ?? 0) > 0 || data.stock_status === 'on_backorder',
+    sku: data.sku as string | null,
+    seoTitle: data.seo_title as string | null,
+    seoDescription: data.seo_description as string | null,
   };
 }
 
 export async function getAllCategories() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('categories')
     .select('*')
@@ -92,7 +96,7 @@ export async function getAllCategories() {
 }
 
 export async function getPublishedBlogPosts() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('blog_posts')
     .select('id, title, slug, excerpt, cover_image, published_at, created_at')
@@ -108,7 +112,7 @@ export async function getPublishedBlogPosts() {
 }
 
 export async function getBlogPostBySlug(slug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('blog_posts')
     .select('*')
@@ -125,7 +129,7 @@ export async function getBlogPostBySlug(slug: string) {
 }
 
 export async function getActiveBrands() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('brands')
     .select('id, name, slug, description, logo')
@@ -140,7 +144,7 @@ export async function getActiveBrands() {
 }
 
 export async function getSiteSetting<T = unknown>(key: string): Promise<T | null> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase.from('site_settings').select('value').eq('key', key).maybeSingle();
   if (error) {
     console.error(`Error fetching setting ${key}:`, error);

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './HeroSlider.module.css';
+import SmartImage from '@/components/ui/SmartImage';
 
 const SLIDES = [
   {
@@ -50,7 +51,7 @@ export default function HeroSlider({ slides }: { slides?: HeroSlide[] }) {
         {SLIDES_LIST.map((slide) => (
           <div key={slide.id} className={styles.slide}>
             <Link href={slide.btnLink || '#'}>
-              <img src={slide.image} alt={slide.title || 'Slide'} loading="eager" />
+              <SmartImage src={slide.image} alt={slide.title || 'عرض روح الرشاقة'} width={1920} height={700} sizes="100vw" priority={slide.id === 0} style={{ width: '100%', height: 'auto' }} />
             </Link>
           </div>
         ))}

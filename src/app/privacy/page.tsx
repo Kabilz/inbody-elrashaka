@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import InfoPage, { infoStyles as s } from '@/components/layout/InfoPage';
 
-export const metadata: Metadata = { title: 'سياسة الخصوصية | روح الرشاقة' };
+export const metadata: Metadata = {
+  title: 'سياسة الخصوصية',
+  description: 'كيف يجمع متجر روح الرشاقة بياناتك ويستخدمها ويحميها.',
+  alternates: { canonical: '/privacy' },
+};
 
 export default function PrivacyPage() {
   return (

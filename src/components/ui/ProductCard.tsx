@@ -5,6 +5,7 @@ import Link from 'next/link';
 import styles from './ProductCard.module.css';
 import QuickViewDrawer from './QuickViewDrawer';
 import { useCart } from '@/context/CartContext';
+import SmartImage from '@/components/ui/SmartImage';
 
 interface ProductCardProps {
   id?: string;
@@ -48,7 +49,7 @@ export default function ProductCard({
           {newBadge && <span className={`${styles.badge} ${styles.badgeNew}`}>جديد</span>}
 
           <Link href={productUrl}>
-            <img src={image} alt={title} loading="lazy" />
+            <SmartImage src={image} alt={title} fill sizes="(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 260px" />
           </Link>
 
           <button onClick={openQuickView} className={styles.quickView} aria-label="عرض سريع">

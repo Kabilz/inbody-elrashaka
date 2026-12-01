@@ -3,7 +3,14 @@ import Link from 'next/link';
 import InfoPage, { infoStyles as s } from '@/components/layout/InfoPage';
 import { getActiveBrands } from '@/services/db';
 
-export const metadata: Metadata = { title: 'الماركات التجارية | روح الرشاقة' };
+// Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: 'الماركات التجارية',
+  description: 'الماركات العالمية الموثوقة المتوفرة في متجر روح الرشاقة للمكملات ومنتجات التنحيف.',
+  alternates: { canonical: '/brands' },
+};
 
 export default async function BrandsPage() {
   const brands = await getActiveBrands();

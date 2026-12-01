@@ -1,6 +1,7 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { STORE_TAG } from '@/lib/storeCache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { type ActionState, bool, dbError, fail, num, optStr, str } from '@/lib/admin/form';
@@ -38,6 +39,7 @@ export async function setReviewStatus(id: string, status: 'approved' | 'rejected
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from('reviews').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   return { ok: true, message: status === 'approved' ? 'تم نشر التقييم' : status === 'rejected' ? 'تم رفض التقييم' : 'أُعيد التقييم للمراجعة' };
 }
@@ -46,6 +48,7 @@ export async function deleteReview(id: string): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from('reviews').delete().eq('id', id);
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   return { ok: true, message: 'تم حذف التقييم' };
 }
@@ -138,6 +141,7 @@ export async function saveOffer(id: string | null, _: ActionState, fd: FormData)
     ? await supabase.from('offers').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id)
     : await supabase.from('offers').insert(row);
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   redirect(`/admin/offers?flash=${encodeURIComponent(id ? 'تم حفظ العرض' : 'تمت إضافة العرض')}`);
 }
@@ -146,6 +150,7 @@ export async function deleteOffer(id: string): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from('offers').delete().eq('id', id);
   if (error) return dbError(error);
+  updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   return { ok: true, message: 'تم حذف العرض' };
 }
