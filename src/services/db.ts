@@ -90,3 +90,49 @@ export async function getAllCategories() {
   }
   return data;
 }
+
+export async function getPublishedBlogPosts() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('id, title, slug, excerpt, cover_image, published_at, created_at')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false, nullsFirst: false });
+
+  if (error) {
+    console.error('Error fetching blog posts:', error);
+    return [];
+  }
+  return data;
+}
+
+export async function getBlogPostBySlug(slug: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('*')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error fetching blog post:', error);
+    return null;
+  }
+  return data;
+}
+
+export async function getActiveBrands() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('brands')
+    .select('id, name, slug, description, logo')
+    .eq('is_active', true)
+    .order('name', { ascending: true });
+
+  if (error) {
+    console.error('Error fetching brands:', error);
+    return [];
+  }
+  return data;
+}

@@ -218,9 +218,9 @@ export default function Header() {
               <Link href="/snacks">السناكس الصحية</Link>
               <Link href="/detox">طرد السوائل</Link>
               <Link href="/subscriptions">الاشتراكات</Link>
-              <Link href="#">المدونة</Link>
-              <Link href="#">من نحن</Link>
-              <Link href="#">تواصل معنا</Link>
+              <Link href="/blog">المدونة</Link>
+              <Link href="/about">من نحن</Link>
+              <Link href="/contact">تواصل معنا</Link>
             </div>
           </div>
         </div>
@@ -249,6 +249,10 @@ export default function Header() {
             <Link href="/snacks" onClick={() => setIsMobileMenuOpen(false)}>سناكات ومكملات</Link>
             <Link href="/summer-offers" onClick={() => setIsMobileMenuOpen(false)}>تخفيضات</Link>
             <Link href="/subscriptions" onClick={() => setIsMobileMenuOpen(false)}>الاشتراكات و الانظمه الغذائيه</Link>
+            <Link href="/brands" onClick={() => setIsMobileMenuOpen(false)}>الماركات التجارية</Link>
+            <Link href="/blog" onClick={() => setIsMobileMenuOpen(false)}>المدونة</Link>
+            <Link href="/about" onClick={() => setIsMobileMenuOpen(false)}>من نحن</Link>
+            <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>تواصل معنا</Link>
             
             {user ? (
               <>

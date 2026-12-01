@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './TestimonialsSlider.module.css';
 
-const TESTIMONIALS = [
+export const TESTIMONIALS = [
   {
     name: 'ساره ساره',
     text: 'رائع المتجر والتعامل جميل ويردون على كل الاستفسارات بسرعة',
@@ -86,7 +86,7 @@ export default function TestimonialsSlider() {
       <div className="container">
         <div className={styles.titleRow}>
           <h2 className={styles.sectionTitle}>آراء العملاء</h2>
-          <a href="#" className={styles.viewAll}>عرض الكل <i className="fa-solid fa-arrow-left"></i></a>
+          <a href="/testimonials" className={styles.viewAll}>عرض الكل <i className="fa-solid fa-arrow-left"></i></a>
         </div>
 
         <div className={styles.sliderWrap}>

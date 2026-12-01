@@ -45,10 +45,10 @@ export default function Footer() {
 
         {/* Contact Icons */}
         <div className={styles.contactIcons}>
-          <a href="#" className={styles.socialItem} aria-label="Email"><i className="fa-regular fa-envelope"></i></a>
-          <a href="#" className={styles.socialItem} aria-label="Phone"><i className="fa-solid fa-phone"></i></a>
-          <a href="#" className={styles.socialItem} aria-label="Mobile"><i className="fa-solid fa-mobile-screen"></i></a>
-          <a href="#" className={styles.socialItem} aria-label="WhatsApp"><i className="fa-brands fa-whatsapp"></i></a>
+          <a href="/contact" className={styles.socialItem} aria-label="Email"><i className="fa-regular fa-envelope"></i></a>
+          <a href="tel:0591640335" className={styles.socialItem} aria-label="Phone"><i className="fa-solid fa-phone"></i></a>
+          <a href="tel:0591640335" className={styles.socialItem} aria-label="Mobile"><i className="fa-solid fa-mobile-screen"></i></a>
+          <a href="https://wa.me/966591640335" className={styles.socialItem} aria-label="WhatsApp"><i className="fa-brands fa-whatsapp"></i></a>
         </div>
 
         {/* Links Title */}
@@ -57,13 +57,13 @@ export default function Footer() {
         {/* Links Grid */}
         <div className={styles.linksGrid}>
           <div className={styles.linksCol}>
-            <Link href="#">المدونة</Link>
-            <Link href="#">سياسة الخصوصية</Link>
-            <Link href="#">الاستبدال والاسترجاع</Link>
+            <Link href="/blog">المدونة</Link>
+            <Link href="/privacy">سياسة الخصوصية</Link>
+            <Link href="/returns">الاستبدال والاسترجاع</Link>
           </div>
           <div className={styles.linksCol}>
-            <Link href="#">من نحن</Link>
-            <Link href="#">استفسارت لمستخدم نظام التقسيط تابي</Link>
+            <Link href="/about">من نحن</Link>
+            <Link href="/tabby">استفسارت لمستخدم نظام التقسيط تابي</Link>
           </div>
         </div>
 
