@@ -238,7 +238,8 @@
 .subNavInner {
   display: flex;
   align-items: center;
-  justify-content: center;
+  /* "safe" keeps the first links reachable when many categories overflow */
+  justify-content: safe center;
   gap: 32px;
   height: 48px;
   overflow-x: auto;

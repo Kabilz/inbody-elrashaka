@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import styles from './Header.module.css';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { FALLBACK_NAV, type NavCategory } from '@/lib/categoryLinks';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -22,6 +23,20 @@ export default function Header() {
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   // A nav link is current on its own page and on pages beneath it (e.g. /blog/some-post).
+  // Categories managed in the admin (cached endpoint, refreshed on every category save).
+  const [navCategories, setNavCategories] = useState<NavCategory[]>(FALLBACK_NAV);
+  useEffect(() => {
+    let alive = true;
+    // no-cache: always ask the server (a fast cached hit), never reuse a stale browser copy
+    fetch('/api/nav', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((list: NavCategory[] | null) => {
+        if (alive && Array.isArray(list) && list.length) setNavCategories(list);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   const isCurrent = (href: string) =>
     href === '#' ? false : href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -219,11 +234,7 @@ export default function Header() {
             <div className={styles.subNavInner}>
               {[
                 ['/', 'الرئيسية'],
-                ['/new-arrivals', 'أحدث المنتجات'],
-                ['#', 'التغذية'],
-                ['/snacks', 'السناكس الصحية'],
-                ['/detox', 'طرد السوائل'],
-                ['/subscriptions', 'الاشتراكات'],
+                ...navCategories.map((c) => [c.href, c.name]),
                 ['/blog', 'المدونة'],
                 ['/about', 'من نحن'],
                 ['/contact', 'تواصل معنا'],
@@ -257,12 +268,12 @@ export default function Header() {
             ) : null}
 
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>القائمة الرئيسية</Link>
-            <Link href="/new-arrivals" onClick={() => setIsMobileMenuOpen(false)}>أحدث المنتجات</Link>
-            <Link href="/detox" onClick={() => setIsMobileMenuOpen(false)}>تنظيف قولون وطرد السوائل</Link>
             <Link href="/search?q=" onClick={() => setIsMobileMenuOpen(false)}>جميع المنتجات</Link>
-            <Link href="/snacks" onClick={() => setIsMobileMenuOpen(false)}>سناكات ومكملات</Link>
-            <Link href="/summer-offers" onClick={() => setIsMobileMenuOpen(false)}>تخفيضات</Link>
-            <Link href="/subscriptions" onClick={() => setIsMobileMenuOpen(false)}>الاشتراكات و الانظمه الغذائيه</Link>
+            {navCategories.map((c) => (
+              <Link key={c.slug} href={c.href} onClick={() => setIsMobileMenuOpen(false)} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+                {c.name}
+              </Link>
+            ))}
             <Link href="/brands" onClick={() => setIsMobileMenuOpen(false)}>الماركات التجارية</Link>
             <Link href="/blog" onClick={() => setIsMobileMenuOpen(false)}>المدونة</Link>
             <Link href="/about" onClick={() => setIsMobileMenuOpen(false)}>من نحن</Link>

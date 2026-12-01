@@ -8,7 +8,8 @@ import TestimonialsSlider from '@/components/sections/TestimonialsSlider';
 import Link from 'next/link';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
-import { getProductsByCategory, getSiteSetting } from '@/services/db';
+import { getAllCategories, getProductsByCategory, getSiteSetting } from '@/services/db';
+import { HOME_FIXED_SLUGS, categoryHref } from '@/lib/categoryLinks';
 import SmartImage from '@/components/ui/SmartImage';
 
 // Cached for 10 minutes; admin saves expire it immediately (see lib/storeCache.ts).
@@ -20,6 +21,14 @@ export default async function Home() {
   const PRODUCTS_SUBSCRIPTIONS = await getProductsByCategory('subscriptions');
   const PRODUCTS_DETOX = await getProductsByCategory('detox');
   const PRODUCTS_SNACKS = await getProductsByCategory('snacks');
+  // Categories added in the admin get their own row, in the admin's display order.
+  const extraSections = (
+    await Promise.all(
+      (await getAllCategories())
+        .filter((c: { slug: string }) => !HOME_FIXED_SLUGS.includes(c.slug))
+        .map(async (c: { name: string; slug: string }) => ({ ...c, products: await getProductsByCategory(c.slug) })),
+    )
+  ).filter((c) => c.products.length > 0);
   const heroSlides = await getSiteSetting<{ image: string; title?: string; desc?: string; link?: string }[]>('hero_slides');
   return (
     <>
@@ -164,6 +173,10 @@ export default async function Home() {
           products={PRODUCTS_SNACKS}
           viewAllLink="/snacks"
         />
+
+        {extraSections.map((c) => (
+          <ProductSlider key={c.slug} title={c.name} products={c.products} viewAllLink={categoryHref(c.slug)} />
+        ))}
 
         {/* ═══ 12. آراء العملاء (Testimonials Slider) ═══ */}
         <TestimonialsSlider />
