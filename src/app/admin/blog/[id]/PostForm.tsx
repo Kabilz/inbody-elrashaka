@@ -3,9 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { savePost } from '@/actions/admin/content';
-import { ActionForm, ImagePicker, SubmitButton, errProps } from '@/components/admin/client';
+import { ActionForm, DateTimeField, ImagePicker, SubmitButton, errProps } from '@/components/admin/client';
 import { Field, Panel, btn, inputClass, textareaClass } from '@/components/admin/ui';
-import { toLocalInput } from '@/lib/admin/format';
 
 type Post = {
   id: string; title: string; slug: string; excerpt: string | null; content: string | null; cover_image: string | null;
@@ -61,7 +60,7 @@ export function PostForm({ post: p }: { post: Post | null }) {
                   </Field>
                   {status !== 'draft' && (
                     <Field label={status === 'scheduled' ? 'موعد النشر' : 'تاريخ النشر'} name="published_at" error={e.published_at} hint={status === 'published' ? 'يُستخدم الوقت الحالي إن تركته فارغاً.' : undefined}>
-                      <input id="published_at" name="published_at" type="datetime-local" defaultValue={toLocalInput(p?.published_at)} className={inputClass} dir="ltr" {...errProps(state, 'published_at')} />
+                      <DateTimeField name="published_at" defaultValue={p?.published_at} invalid={!!e.published_at} />
                     </Field>
                   )}
                 </div>

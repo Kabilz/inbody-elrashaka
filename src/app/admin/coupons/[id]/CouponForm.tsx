@@ -3,9 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { saveCoupon } from '@/actions/admin/sales';
-import { ActionForm, SubmitButton, errProps } from '@/components/admin/client';
+import { ActionForm, DateTimeField, SubmitButton, errProps } from '@/components/admin/client';
 import { Field, Panel, Toggle, btn, inputClass } from '@/components/admin/ui';
-import { toLocalInput } from '@/lib/admin/format';
 
 type Coupon = {
   id: string; code: string; type: string; value: number; minimum_order: number | null; usage_limit: number | null;
@@ -49,10 +48,10 @@ export function CouponForm({ coupon: c }: { coupon: Coupon | null }) {
             <Panel title="مدة الصلاحية" description="اترك التاريخين فارغين ليعمل الكوبون دائماً.">
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="يبدأ في" name="start_date" error={e.start_date}>
-                  <input id="start_date" name="start_date" type="datetime-local" defaultValue={toLocalInput(c?.start_date)} className={inputClass} dir="ltr" {...errProps(state, 'start_date')} />
+                  <DateTimeField name="start_date" defaultValue={c?.start_date} invalid={!!e.start_date} />
                 </Field>
                 <Field label="ينتهي في" name="end_date" error={e.end_date}>
-                  <input id="end_date" name="end_date" type="datetime-local" defaultValue={toLocalInput(c?.end_date)} className={inputClass} dir="ltr" {...errProps(state, 'end_date')} />
+                  <DateTimeField name="end_date" defaultValue={c?.end_date} invalid={!!e.end_date} />
                 </Field>
                 <div className="sm:col-span-2 border-t border-a-rule pt-4">
                   <Toggle name="is_active" label="الكوبون مفعّل" hint="أوقفه لتعطيله مؤقتاً دون حذفه." defaultChecked={c ? !!c.is_active : true} />

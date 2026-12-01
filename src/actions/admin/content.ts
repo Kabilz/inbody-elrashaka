@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { STORE_TAG } from '@/lib/storeCache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
+import { parseISOField } from '@/lib/datetime';
 import { type ActionState, dbError, fail, list, num, optStr, slugify, str } from '@/lib/admin/form';
 
 /* ── Blog ───────────────────────────────────────────── */
@@ -20,9 +21,9 @@ export async function savePost(id: string | null, _: ActionState, fd: FormData):
   if (!slug) errors.slug = 'اكتب رابطاً مختصراً';
   let published_at: string | null = null;
   if (when) {
-    const d = new Date(when);
-    if (Number.isNaN(d.getTime())) errors.published_at = 'تاريخ غير صحيح';
-    else published_at = d.toISOString();
+    const iso = parseISOField(when);
+    if (!iso) errors.published_at = 'تاريخ غير صحيح';
+    else published_at = iso;
   }
   if (status === 'scheduled' && !published_at) errors.published_at = 'حدد موعد النشر';
   if (status === 'published' && !published_at) published_at = new Date().toISOString();

@@ -15,13 +15,6 @@ export const date = (value?: string | null, withTime = false) => {
   });
 };
 
-/** Value for <input type="datetime-local"> */
-export const toLocalInput = (value?: string | null) => {
-  if (!value) return '';
-  const d = new Date(value);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 
 export type Tone = 'leaf' | 'amber' | 'danger' | 'info' | 'mute';
 

@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { saveOffer } from '@/actions/admin/sales';
-import { ActionForm, ImagePicker, SubmitButton, errProps } from '@/components/admin/client';
+import { ActionForm, DateTimeField, ImagePicker, SubmitButton, errProps } from '@/components/admin/client';
 import { Field, Panel, Toggle, btn, inputClass, textareaClass } from '@/components/admin/ui';
-import { toLocalInput } from '@/lib/admin/format';
 
 type Offer = { id: string; title: string; description: string | null; banner_image: string | null; discount_percentage: number | null; start_date: string | null; end_date: string | null; is_active: boolean | null };
 
@@ -31,10 +30,10 @@ export function OfferForm({ offer: o }: { offer: Offer | null }) {
                 </Field>
                 <span className="hidden sm:block" />
                 <Field label="يبدأ في" name="start_date" error={e.start_date}>
-                  <input id="start_date" name="start_date" type="datetime-local" defaultValue={toLocalInput(o?.start_date)} className={inputClass} dir="ltr" {...errProps(state, 'start_date')} />
+                  <DateTimeField name="start_date" defaultValue={o?.start_date} invalid={!!e.start_date} />
                 </Field>
                 <Field label="ينتهي في" name="end_date" error={e.end_date}>
-                  <input id="end_date" name="end_date" type="datetime-local" defaultValue={toLocalInput(o?.end_date)} className={inputClass} dir="ltr" {...errProps(state, 'end_date')} />
+                  <DateTimeField name="end_date" defaultValue={o?.end_date} invalid={!!e.end_date} />
                 </Field>
                 <div className="sm:col-span-2 border-t border-a-rule pt-4">
                   <Toggle name="is_active" label="العرض مفعّل" defaultChecked={o ? !!o.is_active : true} />

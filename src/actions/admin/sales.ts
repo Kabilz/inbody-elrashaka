@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { type ActionState, bool, dbError, fail, num, optStr, str } from '@/lib/admin/form';
 import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/admin/format';
+import { parseISOField } from '@/lib/datetime';
 
 /* ── Orders ─────────────────────────────────────────── */
 
@@ -55,12 +56,8 @@ export async function deleteReview(id: string): Promise<ActionState> {
 
 /* ── Coupons ────────────────────────────────────────── */
 
-const dt = (fd: FormData, k: string) => {
-  const v = str(fd, k);
-  if (!v) return null;
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-};
+// Dates arrive as full UTC times from DateTimeField; anything else is rejected.
+const dt = (fd: FormData, k: string) => parseISOField(str(fd, k));
 
 export async function saveCoupon(id: string | null, _: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();

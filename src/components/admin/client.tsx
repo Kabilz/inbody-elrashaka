@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast, Toaster } from 'sonner';
 import { createClient } from '@/utils/supabase/client';
 import type { ActionState } from '@/lib/admin/form';
+import { isoToLocalInput, localInputToISO } from '@/lib/datetime';
 import { btn, cx } from './ui';
 
 /* ── Toaster ────────────────────────────────────────── */
@@ -341,6 +342,32 @@ export function ImagePicker({
       </div>
       {hint && <p className="mt-1.5 text-[0.82rem] text-a-mute">{hint}</p>}
     </div>
+  );
+}
+
+/* ── Date & time box that saves the right moment ───── */
+
+/**
+ * Shows the date in the admin's own timezone and submits it as a full UTC time
+ * (hidden input), so the server never misreads it. See src/lib/datetime.ts.
+ */
+export function DateTimeField({ name, defaultValue, invalid }: { name: string; defaultValue?: string | null; invalid?: boolean }) {
+  const [local, setLocal] = useState(() => isoToLocalInput(defaultValue));
+  return (
+    <>
+      <input
+        id={name}
+        type="datetime-local"
+        value={local}
+        onChange={(e) => setLocal(e.target.value)}
+        className="block h-10 w-full rounded-md border border-a-rule-2 bg-a-sheet px-3 text-[0.95rem] text-a-ink focus:border-a-leaf focus:outline-none focus:ring-2 focus:ring-a-leaf/25 aria-[invalid=true]:border-a-danger"
+        dir="ltr"
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? `${name}-error` : undefined}
+        suppressHydrationWarning
+      />
+      <input type="hidden" name={name} value={localInputToISO(local)} />
+    </>
   );
 }
 
