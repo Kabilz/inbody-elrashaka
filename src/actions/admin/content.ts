@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { parseISOField } from '@/lib/datetime';
 import { type ActionState, dbError, fail, list, num, optStr, slugify, str } from '@/lib/admin/form';
+import { HOME_BANNER_SLOTS } from '@/lib/homeBanners';
 
 /* ── Blog ───────────────────────────────────────────── */
 
@@ -82,6 +83,30 @@ export async function saveHeroSlides(_: ActionState, fd: FormData): Promise<Acti
   updateTag(STORE_TAG);
   revalidatePath('/', 'layout');
   return { ok: true, message: 'تم تحديث شرائح الصفحة الرئيسية' };
+}
+
+/* ── Homepage promo banners ─────────────────────────── */
+
+export async function saveHomeBanners(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const errors: Record<string, string> = {};
+  const value: Record<string, { image: string; link: string; alt: string }> = {};
+  for (const { key, label } of HOME_BANNER_SLOTS) {
+    const image = list(fd, `${key}_image`)[0]?.trim() ?? '';
+    const link = str(fd, `${key}_link`);
+    const alt = str(fd, `${key}_alt`);
+    if (!image) errors[`${key}_image`] = `اختر صورة ${label}`;
+    if (!link) errors[`${key}_link`] = 'اكتب الرابط';
+    else if (!/^(\/|https?:\/\/)/.test(link)) errors[`${key}_link`] = 'الرابط يجب أن يبدأ بـ / أو https://';
+    value[key] = { image, link, alt };
+  }
+  if (Object.keys(errors).length) return fail(errors);
+
+  const { error } = await supabase.from('site_settings').upsert({ key: 'home_banners', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) return dbError(error);
+  updateTag(STORE_TAG);
+  revalidatePath('/', 'layout');
+  return { ok: true, message: 'تم تحديث بانرات الصفحة الرئيسية' };
 }
 
 /* ── Store settings ─────────────────────────────────── */

@@ -11,6 +11,26 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import { getAllCategories, getProductsByCategory, getSiteSetting } from '@/services/db';
 import { HOME_FIXED_SLUGS, categoryHref } from '@/lib/categoryLinks';
 import SmartImage from '@/components/ui/SmartImage';
+import { isExternalLink, resolveHomeBanners, type HomeBanner } from '@/lib/homeBanners';
+
+/** External links open in a new tab; store pages stay in the tab. */
+function BannerLink({ banner, className = 'promo-banner', style, children }: { banner: HomeBanner; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  return isExternalLink(banner.link) ? (
+    <a href={banner.link} target="_blank" rel="noopener noreferrer" className={className} style={style} aria-label={banner.alt}>{children}</a>
+  ) : (
+    <Link href={banner.link} className={className} style={style} aria-label={banner.alt}>{children}</Link>
+  );
+}
+
+function WideBanner({ banner }: { banner: HomeBanner }) {
+  return (
+    <section className="container" style={{ marginBottom: '48px' }}>
+      <BannerLink banner={banner}>
+        <SmartImage src={banner.image} alt={banner.alt} width={1600} height={600} sizes="(max-width: 1320px) 100vw, 1272px" style={{ width: '100%', height: 'auto' }} />
+      </BannerLink>
+    </section>
+  );
+}
 
 // Cached for 1 minute; admin saves expire it immediately (see lib/storeCache.ts).
 export const revalidate = 60;
@@ -29,6 +49,7 @@ export default async function Home() {
         .map(async (c: { name: string; slug: string }) => ({ ...c, products: await getProductsByCategory(c.slug) })),
     )
   ).filter((c) => c.products.length > 0);
+  const banners = resolveHomeBanners(await getSiteSetting('home_banners'));
   const heroSlides = await getSiteSetting<{ image: string; title?: string; desc?: string; link?: string }[]>('hero_slides');
   return (
     <>
@@ -95,15 +116,13 @@ export default async function Home() {
         {/* ═══ 6. Two Banners ═══ */}
         <section className="container" style={{ marginBottom: '48px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
-            <a href="https://wa.me/966591640335" className="promo-banner" style={{ aspectRatio: '3/2' }}>
-              <SmartImage src="/fahs.png" alt="احجز موعدك الآن" fill sizes="(max-width: 1320px) 100vw, 1272px" />
-
-              <div className="overlay"><span>احجز موعدك الآن</span></div>
-            </a>
-            <a href="#" className="promo-banner" style={{ aspectRatio: '3/2' }}>
-              <SmartImage src="https://cdn.salla.sa/form-builder/Z2xglame49H8jSFFYc1ee3Ne5GVx7jFw9m2w2dfC.webp" alt="تابعنا على سناب شات" fill sizes="(max-width: 1320px) 100vw, 1272px" />
-
-            </a>
+            <BannerLink banner={banners.booking} style={{ aspectRatio: '3/2' }}>
+              <SmartImage src={banners.booking.image} alt={banners.booking.alt} fill sizes="(max-width: 1320px) 100vw, 1272px" />
+              <div className="overlay"><span>{banners.booking.alt}</span></div>
+            </BannerLink>
+            <BannerLink banner={banners.stories} style={{ aspectRatio: '3/2' }}>
+              <SmartImage src={banners.stories.image} alt={banners.stories.alt} fill sizes="(max-width: 1320px) 100vw, 1272px" />
+            </BannerLink>
           </div>
         </section>
 
@@ -131,19 +150,7 @@ export default async function Home() {
         </section>
 
         {/* ═══ 8. Full-width Banner ═══ */}
-        <section className="container" style={{ marginBottom: '48px' }}>
-          <a href="#" className="promo-banner">
-            <SmartImage
-              src="https://cdn.salla.sa/form-builder/8mH1xr0ItDnUFturQGOnSWiB4hTaO1G62w6O5bPn.webp"
-              alt="عروض حصرية"
-              width={1600}
-              height={600}
-              sizes="(max-width: 1320px) 100vw, 1272px"
-              style={{ width: '100%', height: 'auto' }}
-            />
-            {/* <div className="overlay"><span>احجز موعدك الآن</span></div> */}
-          </a>
-        </section>
+        <WideBanner banner={banners.body_goal} />
 
         {/* ═══ 9. منتجات طرد السوائل والأملاح (Product Slider) ═══ */}
         <ProductSlider
@@ -153,19 +160,7 @@ export default async function Home() {
         />
 
         {/* ═══ 10. Another Full-width Banner ═══ */}
-        <section className="container" style={{ marginBottom: '48px' }}>
-          <a href="#" className="promo-banner">
-            <SmartImage
-              src="https://cdn.salla.sa/form-builder/rPhNVi1IUbK2HQFOF5k4DQoWKJw90dgXySKe35BY.jpg"
-              alt="عروض خاصة"
-              width={1600}
-              height={600}
-              sizes="(max-width: 1320px) 100vw, 1272px"
-              style={{ width: '100%', height: 'auto' }}
-            />
-            {/* <div className="overlay"><span>احجز موعدك الآن</span></div> */}
-          </a>
-        </section>
+        <WideBanner banner={banners.snacks} />
 
         {/* ═══ 11. سناكس (Product Slider) ═══ */}
         <ProductSlider
