@@ -306,3 +306,8 @@
 .addBtn:hover {
   background-color: var(--color-primary-dark, #55721c);
 }
+.actionMsg {
+  align-self: center;
+  font-size: 0.8rem;
+  color: var(--color-primary, #6b8e23);
+}

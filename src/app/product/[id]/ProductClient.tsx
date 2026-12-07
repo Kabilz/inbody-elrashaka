@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from './page.module.css';
@@ -9,6 +9,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useCart } from '@/context/CartContext';
 import SmartImage from '@/components/ui/SmartImage';
+import { shareProduct, shareMessage, toggleFavorite as toggleFav, useIsFavorite } from '@/lib/productActions';
 import { cartLineId, optionsExtra, type ChosenOptions, type ProductOption } from '@/lib/productOptions';
 
 /** Description as paragraphs of plain text; older HTML descriptions are flattened. */
@@ -22,31 +23,6 @@ const descriptionParagraphs = (text?: string | null) =>
     .split(/\n\s*\n|\n/)
     .map((p) => p.trim())
     .filter(Boolean);
-
-const FAV_KEY = 'elrashaka-favorites';
-const readFavorites = (): string[] => {
-  try {
-    return JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-  } catch {
-    return [];
-  }
-};
-const writeFavorites = (list: string[]) => {
-  try {
-    localStorage.setItem(FAV_KEY, JSON.stringify(list));
-  } catch {
-    // storage blocked: nothing to remember
-  }
-  window.dispatchEvent(new Event('favorites-change'));
-};
-const subscribeFavorites = (cb: () => void) => {
-  window.addEventListener('favorites-change', cb);
-  window.addEventListener('storage', cb);
-  return () => {
-    window.removeEventListener('favorites-change', cb);
-    window.removeEventListener('storage', cb);
-  };
-};
 
 interface ProductViewClientProps {
   product: any;
@@ -80,29 +56,16 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
   const [cartAdded, setCartAdded] = useState(false);
   const [shareMsg, setShareMsg] = useState('');
   // Favourites are kept on this device (no account needed)
-  const isFavorite = useSyncExternalStore(subscribeFavorites, () => readFavorites().includes(String(foundProduct.id)), () => false);
+  const isFavorite = useIsFavorite(foundProduct.id);
 
   const handleShare = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: foundProduct.title, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setShareMsg('تم نسخ رابط المنتج');
-    } catch (e) {
-      if ((e as Error)?.name === 'AbortError') return; // closed the share sheet
-      setShareMsg('انسخ الرابط من شريط العنوان');
-    }
+    const msg = shareMessage(await shareProduct(foundProduct.title, window.location.href));
+    if (!msg) return;
+    setShareMsg(msg);
     setTimeout(() => setShareMsg(''), 2500);
   };
 
-  const toggleFavorite = () => {
-    const id = String(foundProduct.id);
-    const list = readFavorites();
-    writeFavorites(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  };
+  const toggleFavorite = () => toggleFav(foundProduct.id);
 
   const { addItem } = useCart();
   const router = useRouter();

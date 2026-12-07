@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './QuickViewDrawer.module.css';
+import { shareProduct, shareMessage, toggleFavorite, useIsFavorite } from '@/lib/productActions';
 
 interface QuickViewDrawerProps {
   isOpen: boolean;
@@ -16,6 +17,8 @@ interface QuickViewDrawerProps {
 
 export default function QuickViewDrawer({ isOpen, onClose, product }: QuickViewDrawerProps) {
   const [quantity, setQuantity] = useState(1);
+  const [shareMsg, setShareMsg] = useState('');
+  const isFavorite = useIsFavorite(product.id);
 
   // Reset quantity when drawer opens
   useEffect(() => {
@@ -33,6 +36,13 @@ export default function QuickViewDrawer({ isOpen, onClose, product }: QuickViewD
   };
 
   const productUrl = `/product/${product.id || '1'}`;
+
+  const handleShare = async () => {
+    const msg = shareMessage(await shareProduct(product.title, new URL(productUrl, window.location.origin).href));
+    if (!msg) return;
+    setShareMsg(msg);
+    setTimeout(() => setShareMsg(''), 2500);
+  };
 
   return (
     <>
@@ -55,11 +65,19 @@ export default function QuickViewDrawer({ isOpen, onClose, product }: QuickViewD
           </div>
 
           <div className={styles.actionsRow}>
-            <button className={styles.iconBtn} aria-label="مفضلة">
-              <i className="fa-regular fa-heart"></i>
+            {shareMsg && <span role="status" className={styles.actionMsg}>{shareMsg}</span>}
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={() => product.id && toggleFavorite(product.id)}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+              style={isFavorite ? { color: '#ef4444', borderColor: '#ef4444' } : undefined}
+            >
+              <i className={isFavorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}></i>
             </button>
-            <button className={styles.iconBtn} aria-label="مشاركة">
-              <i className="fa-solid fa-share-nodes"></i>
+            <button type="button" className={styles.iconBtn} onClick={handleShare} aria-label="مشاركة المنتج" title={shareMsg || 'مشاركة'}>
+              <i className={shareMsg ? 'fa-solid fa-check' : 'fa-solid fa-share-nodes'}></i>
             </button>
           </div>
 
