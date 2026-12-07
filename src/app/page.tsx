@@ -35,18 +35,22 @@ function WideBanner({ banner }: { banner: HomeBanner }) {
 // Cached for 1 minute; admin saves expire it immediately (see lib/storeCache.ts).
 export const revalidate = 60;
 
+/** Products shown per home-page row; "عرض الكل" opens the full category. */
+const HOME_ROW_LIMIT = 12;
+const homeRow = async (slug: string) => (await getProductsByCategory(slug)).slice(0, HOME_ROW_LIMIT);
+
 export default async function Home() {
-  const PRODUCTS_NEW = await getProductsByCategory('new-arrivals');
-  const PRODUCTS_SUMMER = await getProductsByCategory('summer-offers');
-  const PRODUCTS_SUBSCRIPTIONS = await getProductsByCategory('subscriptions');
-  const PRODUCTS_DETOX = await getProductsByCategory('detox');
-  const PRODUCTS_SNACKS = await getProductsByCategory('snacks');
+  const PRODUCTS_NEW = await homeRow('new-arrivals');
+  const PRODUCTS_SUMMER = await homeRow('summer-offers');
+  const PRODUCTS_SUBSCRIPTIONS = await homeRow('subscriptions');
+  const PRODUCTS_DETOX = await homeRow('detox');
+  const PRODUCTS_SNACKS = await homeRow('snacks');
   // Categories added in the admin get their own row, in the admin's display order.
   const extraSections = (
     await Promise.all(
       (await getAllCategories())
         .filter((c: { slug: string }) => !HOME_FIXED_SLUGS.includes(c.slug))
-        .map(async (c: { name: string; slug: string }) => ({ ...c, products: await getProductsByCategory(c.slug) })),
+        .map(async (c: { name: string; slug: string }) => ({ ...c, products: await homeRow(c.slug) })),
     )
   ).filter((c) => c.products.length > 0);
   const banners = resolveHomeBanners(await getSiteSetting('home_banners'));

@@ -21,8 +21,34 @@ export async function getProductsByCategory(categorySlug: string) {
     return [];
   }
 
+  return toCards(data, categorySlug === 'new-arrivals');
+}
+
+/** Active products whose name or description contains the words searched for. */
+export async function searchProducts(query: string) {
+  // Characters that would break the PostgREST filter syntax are dropped
+  const words = query.replace(/[,()*%\\:"']/g, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
+  if (!words.length) return [];
+  let q = createPublicClient().from('products').select('*, product_images (url)').eq('is_active', true);
+  // Every word must match, in the name or the description
+  for (const w of words) q = q.or(`name.ilike.*${w}*,description.ilike.*${w}*`);
+  const { data, error } = await q.order('created_at', { ascending: false }).limit(120);
+  if (error) {
+    console.error('Error searching products:', error);
+    return [];
+  }
+  return toCards(data, false);
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toCards(data: any[], newBadge: boolean) {
+  // Products that can be bought come first; sold-out ones keep their order after them
+  const sellable = (p: { stock_quantity: number | null; stock_status: string | null }) =>
+    (p.stock_quantity ?? 0) > 0 || p.stock_status === 'on_backorder';
+  const sorted = [...data].sort((a, b) => Number(sellable(b)) - Number(sellable(a)));
+
   // Map to the format expected by the frontend components
-  return data.map((product) => ({
+  return sorted.map((product) => ({
     id: product.id,
     title: product.name,
     slug: product.slug,
@@ -30,7 +56,7 @@ export async function getProductsByCategory(categorySlug: string) {
     currentPrice: Number(product.sale_price) || Number(product.price),
     oldPrice: product.sale_price ? Number(product.price) : undefined,
     discountBadge: product.sale_price ? `${Math.round(((product.price - product.sale_price) / product.price) * 100)}٪ خصم` : undefined,
-    newBadge: categorySlug === 'new-arrivals',
+    newBadge,
     rating: 5, // Mock rating for now as we don't have aggregated reviews yet
     reviewsCount: 10 + (parseInt(String(product.id).replace(/[^0-9a-f]/gi, '').slice(-4), 16) % 50),
     description: product.description,

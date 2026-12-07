@@ -1,27 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { ALL_PRODUCTS } from '@/data/products';
 import ProductCard from '@/components/ui/ProductCard';
+import type { searchProducts } from '@/services/db';
 import styles from './page.module.css';
 import Link from 'next/link';
 
-export default function SearchResults() {
-  const searchParams = useSearchParams();
-  const query = searchParams.get('q') || '';
-
-  const normalizedQuery = query.toLowerCase().trim();
-  
-  const results = ALL_PRODUCTS.filter(product => {
-    return product.title.toLowerCase().includes(normalizedQuery) ||
-           (product.description && product.description.toLowerCase().includes(normalizedQuery));
-  });
-
-  const [displayedCount, setDisplayedCount] = useState(6);
+/** Products found in the store's database (see searchProducts). */
+export default function SearchResults({ query, products: results }: { query: string; products: Awaited<ReturnType<typeof searchProducts>> }) {
+  const [displayedCount, setDisplayedCount] = useState(12);
   
   const handleLoadMore = () => {
-    setDisplayedCount(prev => prev + 6);
+    setDisplayedCount(prev => prev + 12);
   };
 
   const paginatedResults = results.slice(0, displayedCount);
@@ -33,7 +23,7 @@ export default function SearchResults() {
         <div className={styles.breadcrumb}>
           <Link href="/">الرئيسية</Link> &lt; البحث عن ({query})
         </div>
-        <h1 className={styles.title}>البحث عن ({query}) - أكثر من {results.length} منتج</h1>
+        <h1 className={styles.title}>البحث عن ({query}) - {results.length.toLocaleString('ar-EG')} منتج</h1>
       </div>
 
       {results.length > 0 ? (
