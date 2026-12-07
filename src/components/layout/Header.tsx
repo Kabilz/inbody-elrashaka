@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import styles from './Header.module.css';
@@ -21,6 +22,31 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => setIsMobileMenuOpen(false);
+  // Show the drawer now (not on a later render) so its close button can take focus straight away
+  const openMenu = () => {
+    flushSync(() => setIsMobileMenuOpen(true));
+    menuCloseRef.current?.focus();
+  };
+
+  // Side menu: Esc closes it, focus moves in and back, the page behind stays put
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const opener = menuButtonRef.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus();
+    };
+  }, [isMobileMenuOpen]);
 
   // A nav link is current on its own page and on pages beneath it (e.g. /blog/some-post).
   // Categories managed in the admin (cached endpoint, refreshed on every category save).
@@ -110,9 +136,12 @@ export default function Header() {
           <nav className={styles.topNav}>
             <div className={styles.navLeft}>
               <button
-                className={`${styles.iconBtn} ${styles.hamburgerIcon}`}
+                ref={menuButtonRef}
+                className={styles.iconBtn}
                 aria-label="فتح القائمة"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="site-menu"
+                onClick={openMenu}
               >
                 <i className="fa-solid fa-bars-staggered" />
               </button>
@@ -229,37 +258,20 @@ export default function Header() {
           </nav>
         </div>
 
-        <div className={styles.subNav}>
-          <div className="container">
-            <div className={styles.subNavInner}>
-              {[
-                ['/', 'الرئيسية'],
-                ...navCategories.map((c) => [c.href, c.name]),
-                ['/blog', 'المدونة'],
-                ['/about', 'من نحن'],
-                ['/contact', 'تواصل معنا'],
-              ].map(([href, label]) => {
-                const active = isCurrent(href);
-                return (
-                  <Link key={label} href={href} className={active ? styles.active : undefined} aria-current={active ? 'page' : undefined}>
-                    {label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
-      <div className={`${styles.mobileMenuOverlay} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
-        <div className={styles.mobileMenuClose} onClick={() => setIsMobileMenuOpen(false)}></div>
-        <div className={styles.mobileMenuContent}>
-          <button className={styles.redCloseBtn} onClick={() => setIsMobileMenuOpen(false)}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+      {/* Side menu (every screen size): all categories and pages, however many there are */}
+      <div className={`${styles.mobileMenuOverlay} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`} inert={!isMobileMenuOpen}>
+        <div className={styles.mobileMenuClose} onClick={closeMenu} aria-hidden="true"></div>
+        <div id="site-menu" className={styles.mobileMenuContent} role="dialog" aria-modal="true" aria-labelledby="site-menu-title">
+          <div className={styles.menuHead}>
+            <h2 id="site-menu-title" className={styles.menuTitle}>القائمة الرئيسية</h2>
+            <button ref={menuCloseRef} type="button" className={styles.redCloseBtn} onClick={closeMenu} aria-label="إغلاق القائمة">
+              <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
 
-          <div className={styles.mobileMenuLinks}>
+          <nav className={styles.mobileMenuLinks} aria-label="أقسام المتجر">
             {user ? (
               <div style={{ padding: '16px 24px', background: 'var(--primary-pale)', borderBottom: '1px solid var(--border)' }}>
                 <div style={{ fontWeight: 800, color: 'var(--primary-dark)', fontSize: '1.05rem' }}>{profile?.fullName || 'عضو روح الرشاقة'}</div>
@@ -267,18 +279,28 @@ export default function Header() {
               </div>
             ) : null}
 
-            <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>القائمة الرئيسية</Link>
-            <Link href="/search?q=" onClick={() => setIsMobileMenuOpen(false)}>جميع المنتجات</Link>
+            <Link href="/" onClick={closeMenu} aria-current={isCurrent('/') ? 'page' : undefined}>الرئيسية</Link>
+
+            <div className={styles.menuGroupLabel}>الأقسام</div>
             {navCategories.map((c) => (
-              <Link key={c.slug} href={c.href} onClick={() => setIsMobileMenuOpen(false)} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+              <Link key={c.slug} href={c.href} onClick={closeMenu} aria-current={isCurrent(c.href) ? 'page' : undefined}>
                 {c.name}
+                <i className="fa-solid fa-chevron-left" aria-hidden="true" style={{ fontSize: '.75rem', opacity: 0.45 }}></i>
               </Link>
             ))}
-            <Link href="/brands" onClick={() => setIsMobileMenuOpen(false)}>الماركات التجارية</Link>
-            <Link href="/blog" onClick={() => setIsMobileMenuOpen(false)}>المدونة</Link>
-            <Link href="/about" onClick={() => setIsMobileMenuOpen(false)}>من نحن</Link>
-            <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>تواصل معنا</Link>
-            
+
+            <div className={styles.menuGroupLabel}>المتجر</div>
+            {([
+              ['/brands', 'الماركات التجارية'],
+              ['/blog', 'المدونة'],
+              ['/about', 'من نحن'],
+              ['/contact', 'تواصل معنا'],
+            ] as const).map(([href, label]) => (
+              <Link key={href} href={href} onClick={closeMenu} aria-current={isCurrent(href) ? 'page' : undefined}>
+                {label}
+              </Link>
+            ))}
+
             {user ? (
               <>
                 <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} style={{ color: 'var(--primary)', fontWeight: 800 }}>
@@ -314,7 +336,7 @@ export default function Header() {
                 تسجيل الدخول / حساب جديد
               </Link>
             )}
-          </div>
+          </nav>
         </div>
       </div>
 

@@ -231,64 +231,11 @@
   background: rgba(0, 0, 0, 0.03);
 }
 
-.subNav {
-  border-top: 1px solid rgba(0, 0, 0, 0.03);
-}
-
-.subNavInner {
-  display: flex;
-  align-items: center;
-  /* "safe" keeps the first links reachable when many categories overflow */
-  justify-content: safe center;
-  gap: 32px;
-  height: 48px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.subNavInner::-webkit-scrollbar {
-  display: none;
-}
-
-.subNav a {
-  font-size: .9rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  transition: var(--transition);
-  white-space: nowrap;
-  position: relative;
-}
-
-.subNav a::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--primary);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-}
-
-.subNav a:hover,
-.subNav a.active {
-  color: var(--primary);
-}
-
-.subNav a:hover::after,
-.subNav a.active::after {
-  transform: scaleX(1);
-}
-
 @media (max-width: 768px) {
   .hamburger {
     display: flex;
   }
 
-  .subNav {
-    display: none;
-  }
 
   .btnText {
     display: none;
@@ -299,28 +246,28 @@
   }
 }
 
-/* Mobile Menu */
+/* Side menu (all screen sizes): categories and pages, opened from ☰ */
 .mobileMenuOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 10000;
   pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
 }
 
 .mobileMenuOpen {
   pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .mobileMenuClose {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -334,33 +281,64 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 100%;
-  background: transparent;
-  transform: translateY(100%);
+  width: min(380px, 88vw);
+  background: var(--bg-white);
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+  transform: translateX(100%);
   transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: flex;
   flex-direction: column;
 }
 
 .mobileMenuOpen .mobileMenuContent {
-  transform: translateY(0);
+  transform: translateX(0);
+}
+
+/* The site-wide `transition: all` would also fade each item's inherited visibility,
+   leaving the close button unfocusable for a moment after the menu opens */
+.mobileMenuContent * {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+}
+
+.menuHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 20px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.menuTitle {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
 }
 
 .redCloseBtn {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 56px;
-  height: 56px;
-  background: #ef4444;
-  color: #fff;
+  width: 44px;
+  height: 44px;
   border: none;
-  font-size: 1.5rem;
+  border-radius: 10px;
+  background: transparent;
+  color: #ef4444;
+  font-size: 1.35rem;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 10;
+}
+
+.redCloseBtn:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.redCloseBtn:focus-visible,
+.mobileMenuLinks a:focus-visible,
+.mobileMenuLinks button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .closeBtn {
@@ -377,22 +355,19 @@
 }
 
 .mobileMenuLinks {
-  margin-top: 56px;
-  background: #fff;
-  padding: 0;
   display: flex;
   flex-direction: column;
   flex: 1;
   overflow-y: auto;
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+  overscroll-behavior: contain;
 }
 
 .mobileMenuLinks a {
   padding: 16px 24px;
   font-size: 1rem;
   font-weight: 800;
-  color: #111;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -403,23 +378,29 @@
   background: var(--bg-off);
 }
 
+.mobileMenuLinks a[aria-current='page'] {
+  color: var(--primary);
+  background: var(--primary-pale);
+  box-shadow: inset -3px 0 0 var(--primary);
+}
+
+.menuGroupLabel {
+  padding: 18px 24px 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
 
 .mobileOnlyBtn {
   display: none !important;
 }
 
-.hamburgerIcon {
-  display: none !important;
-}
 
 @media (max-width: 768px) {
   .mobileOnlyBtn {
     display: flex !important;
   }
 
-  .hamburgerIcon {
-    display: flex !important;
-  }
 
   .desktopOnlyBtn {
     display: none !important;
