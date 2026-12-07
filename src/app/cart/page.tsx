@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import { useCart } from '@/context/CartContext';
+import { useCart, productIdOf } from '@/context/CartContext';
+import { optionsLabel } from '@/lib/productOptions';
 import styles from './page.module.css';
 import OrderSummary from '@/components/cart/OrderSummary';
 
@@ -53,9 +54,12 @@ export default function CartPage() {
                 </div>
 
                 <div className={styles.itemDetails}>
-                  <Link href={`/product/${item.id}`} className={styles.itemTitle}>
+                  <Link href={`/product/${productIdOf(item)}`} className={styles.itemTitle}>
                     {item.title}
                   </Link>
+                  {item.options?.length ? (
+                    <span style={{ display: 'block', fontSize: '.85rem', color: '#666' }}>{optionsLabel(item.options)}</span>
+                  ) : null}
                   <div className={styles.itemPrices}>
                     <span className={styles.itemCurrentPrice}>
                       {item.currentPrice.toLocaleString('ar-EG')} ر.س

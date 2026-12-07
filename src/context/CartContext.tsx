@@ -1,15 +1,23 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import type { ChosenOptions } from '@/lib/productOptions';
 
 export interface CartItem {
+  /** Cart line id: the product id, plus the chosen options when there are any. */
   id: string;
+  /** Product id; missing on carts saved before options existed (then it is `id`). */
+  productId?: string;
+  options?: ChosenOptions;
   title: string;
   image: string;
   currentPrice: number;
   oldPrice?: number;
   quantity: number;
 }
+
+/** The product a cart line is for. */
+export const productIdOf = (item: Pick<CartItem, 'id' | 'productId'>) => item.productId ?? item.id;
 
 interface CartContextType {
   items: CartItem[];
@@ -22,7 +30,7 @@ interface CartContextType {
   /** Coupon the customer applied in the cart; carried to the checkout. */
   couponCode: string;
   setCouponCode: (code: string) => void;
-  /** Bring prices up to date and drop products that are no longer sold. */
+  /** Bring prices up to date and drop products that are no longer sold. Keyed by cart line id. */
   syncItems: (current: Record<string, { price: number; oldPrice?: number } | null>) => void;
 }
 

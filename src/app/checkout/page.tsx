@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import OrderSummary from '@/components/cart/OrderSummary';
-import { useCart } from '@/context/CartContext';
+import { useCart, productIdOf } from '@/context/CartContext';
+import { optionsExtra, optionsLabel, parseOptions } from '@/lib/productOptions';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/utils/supabase/client';
 import s from './Checkout.module.css';
@@ -52,14 +53,18 @@ export default function CheckoutPage() {
     synced.current = true;
     createClient()
       .from('products')
-      .select('id, price, sale_price, is_active')
-      .in('id', items.map((i) => i.id))
+      .select('id, price, sale_price, is_active, options')
+      .in('id', [...new Set(items.map(productIdOf))])
       .then(({ data }) => {
         if (!data) return;
         const current: Record<string, { price: number; oldPrice?: number } | null> = {};
         for (const i of items) {
-          const p = data.find((d) => d.id === i.id);
-          current[i.id] = p && p.is_active ? { price: Number(p.sale_price ?? p.price), oldPrice: p.sale_price ? Number(p.price) : undefined } : null;
+          const p = data.find((d) => d.id === productIdOf(i));
+          // A flavour or size that is no longer sold drops the line, like a removed product
+          const extra = p ? optionsExtra(parseOptions(p.options), i.options) : null;
+          current[i.id] = p && p.is_active && extra !== null
+            ? { price: Number(p.sale_price ?? p.price) + extra, oldPrice: p.sale_price ? Number(p.price) + extra : undefined }
+            : null;
         }
         const changed = items.some((i) => current[i.id] === null || current[i.id]!.price !== i.currentPrice);
         if (changed) {
@@ -85,7 +90,7 @@ export default function CheckoutPage() {
     }
     setPlacing(true);
     const { data, error } = await createClient().rpc('place_order', {
-      p_items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
+      p_items: items.map((i) => ({ product_id: productIdOf(i), options: i.options ?? [], quantity: i.quantity })),
       p_coupon: couponCode || null,
       p_address: { ...fields, phone: fields.phone.replace(/[\s-]/g, '') },
     });
@@ -191,7 +196,10 @@ export default function CheckoutPage() {
                 <ul className={s.items}>
                   {items.map((i) => (
                     <li key={i.id}>
-                      <span>{i.title} <span className={s.muted}>× {i.quantity.toLocaleString('ar-SA')}</span></span>
+                      <span>
+                        {i.title} <span className={s.muted}>× {i.quantity.toLocaleString('ar-SA')}</span>
+                        {i.options?.length ? <span className={s.muted} style={{ display: 'block', fontSize: '.85em' }}>{optionsLabel(i.options)}</span> : null}
+                      </span>
                       <span>{(i.currentPrice * i.quantity).toLocaleString('ar-SA')} ر.س</span>
                     </li>
                   ))}

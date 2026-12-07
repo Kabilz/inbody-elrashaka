@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { STORE_TAG } from '@/lib/storeCache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
+import { parseOptions } from '@/lib/productOptions';
 import { type ActionState, bool, dbError, fail, list, num, optStr, slugify, str } from '@/lib/admin/form';
 
 /** Expire cached store pages so the change shows on the next visit. */
@@ -64,6 +65,7 @@ function readProduct(fd: FormData) {
       warnings: optStr(fd, 'warnings'),
       seo_title: optStr(fd, 'seo_title'),
       seo_description: optStr(fd, 'seo_description'),
+      options: parseOptions(str(fd, 'options')),
     },
   };
 }

@@ -1,5 +1,6 @@
 import { createPublicClient } from '@/lib/storeCache';
 import { categoryHref } from '@/lib/categoryLinks';
+import { needsChoice, parseOptions } from '@/lib/productOptions';
 
 export async function getProductsByCategory(categorySlug: string) {
   const supabase = createPublicClient();
@@ -35,6 +36,9 @@ export async function getProductsByCategory(categorySlug: string) {
     description: product.description,
     shortDescription: product.short_description,
     images: product.product_images?.map((img: any) => img.url) || [],
+    inStock: (product.stock_quantity ?? 0) > 0 || product.stock_status === 'on_backorder',
+    // Cards send the shopper to the product page to pick a flavour or size first
+    needsChoice: needsChoice(parseOptions(product.options)),
   }));
 }
 
@@ -75,6 +79,7 @@ export async function getProductBySlugOrId(idOrSlug: string) {
     ingredients: data.ingredients ? data.ingredients.split(',') : [],
     instructions: data.usage_instructions,
     inStock: (data.stock_quantity ?? 0) > 0 || data.stock_status === 'on_backorder',
+    options: parseOptions(data.options),
     category: data.categories ? { name: data.categories.name as string, href: categoryHref(data.categories.slug) } : null,
     sku: data.sku as string | null,
     seoTitle: data.seo_title as string | null,

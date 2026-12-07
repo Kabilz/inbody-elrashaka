@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { saveProduct } from '@/actions/admin/catalog';
 import { ActionForm, ImagePicker, SubmitButton, errProps } from '@/components/admin/client';
 import { Field, Panel, Toggle, btn, inputClass, textareaClass } from '@/components/admin/ui';
+import { parseOptions } from '@/lib/productOptions';
+import { OptionsEditor } from './OptionsEditor';
 
 type Opt = { id: string; name: string };
 export type ProductRow = {
@@ -33,6 +35,7 @@ export type ProductRow = {
   warnings: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  options?: unknown;
 };
 
 export function ProductForm({ product, images = [], categories, brands }: { product?: ProductRow; images?: string[]; categories: Opt[]; brands: Opt[] }) {
@@ -86,6 +89,10 @@ export function ProductForm({ product, images = [], categories, brands }: { prod
                     <input id="barcode" name="barcode" defaultValue={p?.barcode ?? ''} className={inputClass} dir="ltr" inputMode="numeric" />
                   </Field>
                 </div>
+              </Panel>
+
+              <Panel title="خيارات المنتج" description="النكهات أو المقاسات أو غيرها. يختار العميل قيمة قبل الإضافة للسلة، وتُضاف زيادة السعر إن وُجدت.">
+                <OptionsEditor defaultValue={parseOptions(p?.options)} />
               </Panel>
 
               <Panel title="القيمة الغذائية" description="لكل حصة. اترك الحقول فارغة إن لم تنطبق على المنتج.">

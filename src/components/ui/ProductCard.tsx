@@ -15,6 +15,9 @@ interface ProductCardProps {
   oldPrice?: number;
   newBadge?: boolean;
   reviewsCount?: number;
+  inStock?: boolean;
+  /** A flavour or size must be picked on the product page first. */
+  needsChoice?: boolean;
 }
 
 export default function ProductCard({
@@ -24,6 +27,8 @@ export default function ProductCard({
   currentPrice,
   oldPrice,
   newBadge,
+  inStock = true,
+  needsChoice = false,
 }: ProductCardProps) {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [added, setAdded] = useState(false);
@@ -68,16 +73,26 @@ export default function ProductCard({
           </div>
         </div>
 
-        <button
-          className={`${styles.atcBtn} ${added ? styles.atcBtnAdded : ''}`}
-          onClick={handleAddToCart}
-        >
-          {added ? (
-            <><i className="fa-solid fa-check" /> تمت الإضافة</>
-          ) : (
-            <><i className="fa-solid fa-plus"></i> أضف للسلة</>
-          )}
-        </button>
+        {!inStock ? (
+          <button className={styles.atcBtn} disabled style={{ opacity: 0.55, cursor: 'not-allowed' }}>
+            نفدت الكمية
+          </button>
+        ) : needsChoice ? (
+          <Link href={productUrl} className={styles.atcBtn} style={{ textDecoration: 'none' }}>
+            <i className="fa-solid fa-sliders"></i> اختر النوع
+          </Link>
+        ) : (
+          <button
+            className={`${styles.atcBtn} ${added ? styles.atcBtnAdded : ''}`}
+            onClick={handleAddToCart}
+          >
+            {added ? (
+              <><i className="fa-solid fa-check" /> تمت الإضافة</>
+            ) : (
+              <><i className="fa-solid fa-plus"></i> أضف للسلة</>
+            )}
+          </button>
+        )}
       </div>
 
       {isQuickViewOpen && (

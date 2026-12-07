@@ -610,3 +610,117 @@
   background: #10b981;
   pointer-events: none;
 }
+
+.buyNowBtn:disabled,
+.addCartBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Options (flavour, size…) */
+.options {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 24px;
+  text-align: right;
+}
+
+.optionGroup {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.optionLegend {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #111;
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.optionRequired {
+  color: #dc2626;
+}
+
+.optionChosen {
+  font-weight: 600;
+  color: #44802c;
+}
+
+.optionValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.optionValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.optionValue img {
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.optionValue:hover:not(:disabled) {
+  border-color: #44802c;
+}
+
+.optionValueSelected {
+  border: 2px solid #44802c;
+  background: #f2f8ee;
+  font-weight: 700;
+}
+
+.optionValue:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.optionValue:focus-visible {
+  outline: 2px solid #44802c;
+  outline-offset: 2px;
+}
+
+.optionPrice {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.optionError {
+  color: #dc2626;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Description */
+.descriptionSection {
+  margin: 10px 0 30px;
+  text-align: right;
+}
+
+.descriptionText {
+  color: #333;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.descriptionText p {
+  margin: 0 0 10px;
+}
