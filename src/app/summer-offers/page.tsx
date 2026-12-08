@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'عروض الصيف',
-  description: 'خصومات وعروض الصيف على منتجات التنحيف والمكملات في روح الرشاقة.',
+  description: 'خصومات وعروض الصيف على منتجات التغذية الصحية والسناكس في روح الرشاقة.',
   alternates: { canonical: '/summer-offers' },
 };
 

@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'الاشتراكات والأنظمة الغذائية',
-  description: 'اشتراكات متابعة مع أخصائي تغذية وأنظمة غذائية للتنحيف وبناء العضلات.',
+  description: 'اشتراكات متابعة مع أخصائي تغذية وأنظمة غذائية لإنقاص الوزن وبناء العضلات.',
   alternates: { canonical: '/subscriptions' },
 };
 

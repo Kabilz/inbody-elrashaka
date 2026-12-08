@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'المدونة',
-  description: 'نصائح تغذية ووصفات صحية ومقالات عن التنحيف والرشاقة من خبراء روح الرشاقة.',
+  description: 'نصائح تغذية ووصفات صحية ومقالات عن اللياقة والرشاقة من خبراء روح الرشاقة.',
   alternates: { canonical: '/blog' },
 };
 

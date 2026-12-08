@@ -9,7 +9,6 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataR
   { path: '/', priority: 1, changeFrequency: 'daily' },
   { path: '/new-arrivals', priority: 0.9, changeFrequency: 'daily' },
   { path: '/summer-offers', priority: 0.9, changeFrequency: 'daily' },
-  { path: '/detox', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/snacks', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/subscriptions', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/inbody', priority: 0.7, changeFrequency: 'monthly' },

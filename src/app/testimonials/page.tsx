@@ -4,7 +4,7 @@ import TestimonialsGrid from './TestimonialsGrid';
 
 export const metadata: Metadata = {
   title: 'آراء العملاء',
-  description: 'تجارب عملاء روح الرشاقة مع منتجاتنا وبرامج التنحيف والمتابعة.',
+  description: 'تجارب عملاء روح الرشاقة مع منتجاتنا وبرامج التغذية والمتابعة.',
   alternates: { canonical: '/testimonials' },
 };
 

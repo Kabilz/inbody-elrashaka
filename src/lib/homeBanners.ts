@@ -22,7 +22,7 @@ export const HOME_BANNER_SLOTS = [
   {
     key: 'body_goal',
     label: 'بانر هدفك للجسم المثالي',
-    where: 'قبل قسم منتجات طرد السوائل',
+    where: 'بعد قسم الاشتراكات',
     defaults: {
       image: 'https://cdn.salla.sa/form-builder/8mH1xr0ItDnUFturQGOnSWiB4hTaO1G62w6O5bPn.webp',
       link: 'https://www.instagram.com/spirit_of_fitnesss',

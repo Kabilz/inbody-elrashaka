@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'أحدث المنتجات',
-  description: 'أحدث منتجات التنحيف والمكملات الغذائية الواصلة إلى متجر روح الرشاقة.',
+  description: 'أحدث منتجات التغذية الصحية والسناكس الواصلة إلى متجر روح الرشاقة.',
   alternates: { canonical: '/new-arrivals' },
 };
 

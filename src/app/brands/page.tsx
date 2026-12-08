@@ -8,7 +8,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'الماركات التجارية',
-  description: 'الماركات العالمية الموثوقة المتوفرة في متجر روح الرشاقة للمكملات ومنتجات التنحيف.',
+  description: 'الماركات العالمية الموثوقة المتوفرة في متجر روح الرشاقة للسناكس والتغذية الصحية.',
   alternates: { canonical: '/brands' },
 };
 

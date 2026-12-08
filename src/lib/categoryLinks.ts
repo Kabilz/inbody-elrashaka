@@ -19,6 +19,5 @@ export const FALLBACK_NAV: NavCategory[] = [
   { name: 'وصل حديثاً', slug: 'new-arrivals', href: '/new-arrivals' },
   { name: 'عروض الصيف', slug: 'summer-offers', href: '/summer-offers' },
   { name: 'اشتراكات', slug: 'subscriptions', href: '/subscriptions' },
-  { name: 'ديتوكس وطرد سوائل', slug: 'detox', href: '/detox' },
   { name: 'سناكس', slug: 'snacks', href: '/snacks' },
 ];

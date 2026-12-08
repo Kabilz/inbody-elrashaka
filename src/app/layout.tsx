@@ -17,10 +17,10 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `متجر ${SITE_NAME} | منتجات التنحيف والتغذية الصحية`, template: `%s | ${SITE_NAME}` },
+  title: { default: `متجر ${SITE_NAME} | اللياقة والتغذية الصحية`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ["روح الرشاقة", "منتجات تنحيف", "طرد السوائل", "تنظيف القولون", "مكملات غذائية", "سناكس صحية", "فحص InBody", "خبراء تغذية", "السعودية"],
+  keywords: ["روح الرشاقة", "لياقة", "تغذية صحية", "أنظمة غذائية", "سناكس صحية", "فحص InBody", "خبراء تغذية", "السعودية"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

@@ -43,7 +43,6 @@ export default async function Home() {
   const PRODUCTS_NEW = await homeRow('new-arrivals');
   const PRODUCTS_SUMMER = await homeRow('summer-offers');
   const PRODUCTS_SUBSCRIPTIONS = await homeRow('subscriptions');
-  const PRODUCTS_DETOX = await homeRow('detox');
   const PRODUCTS_SNACKS = await homeRow('snacks');
   // Categories added in the admin get their own row, in the admin's display order.
   const extraSections = (
@@ -156,12 +155,6 @@ export default async function Home() {
         {/* ═══ 8. Full-width Banner ═══ */}
         <WideBanner banner={banners.body_goal} />
 
-        {/* ═══ 9. منتجات طرد السوائل والأملاح (Product Slider) ═══ */}
-        <ProductSlider
-          title="منتجات طرد السوائل والأملاح"
-          products={PRODUCTS_DETOX}
-          viewAllLink="/detox"
-        />
 
         {/* ═══ 10. Another Full-width Banner ═══ */}
         <WideBanner banner={banners.snacks} />
