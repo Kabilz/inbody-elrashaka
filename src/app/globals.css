@@ -109,7 +109,7 @@
   --shadow-primary: 0 8px 24px rgba(78, 122, 39, 0.25);
   
   --transition:     all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  --font:           var(--font-cairo), 'Cairo', sans-serif;
+  --font:           var(--font-cairo-arabic), var(--font-cairo-latin-ext), var(--font-cairo-latin), sans-serif;
   --header-h:       76px;
 }
 

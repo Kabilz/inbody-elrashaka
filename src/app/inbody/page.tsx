@@ -3,9 +3,6 @@ import { useState } from 'react';
 import { motion, AnimatePresence, HTMLMotionProps } from 'framer-motion';
 import { CheckCircle2, ChevronDown, Activity, Loader2 } from 'lucide-react';
 import Image from 'next/image';
-import { Cairo } from 'next/font/google';
-
-const cairo = Cairo({ subsets: ['arabic'] });
 
 // --- Components ---
 
@@ -259,7 +256,7 @@ function LeadForm() {
 
 export default function InBodyLandingPage() {
   return (
-    <div className={`min-h-screen ${cairo.className} bg-gradient-to-b from-[#62d26f] via-[#72d9c4] to-[#76c8ff] rtl:dir-rtl`} dir="rtl">
+    <div className={`min-h-screen bg-gradient-to-b from-[#62d26f] via-[#72d9c4] to-[#76c8ff] rtl:dir-rtl`} dir="rtl">
       <main className="min-h-screen w-full py-12 px-4 flex flex-col items-center justify-center">
         
         {/* Top Header */}

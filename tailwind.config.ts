@@ -71,7 +71,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        admin: ["var(--font-admin)", "system-ui", "sans-serif"],
+        admin: ["var(--font-admin-arabic)", "var(--font-admin-latin)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius-tailwind)",
