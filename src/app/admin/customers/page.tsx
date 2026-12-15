@@ -15,10 +15,12 @@ export default async function CustomersPage({ searchParams }: { searchParams: SP
 
   let query = supabase
     .from('profiles')
-    .select('id, full_name, email, role, created_at', { count: 'exact' })
+    .select('id, full_name, email, phone, role, created_at', { count: 'exact' })
     .order('created_at', { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%`);
+  // Phones are stored as +9665..., so a search for 05... drops the zero
+  const digits = q.replace(/\D/g, '').replace(/^0+/, '');
+  if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%${digits.length >= 3 ? `,phone.ilike.%${digits}%` : ''}`);
   if (sp.role === 'admin' || sp.role === 'customer') query = query.eq('role', sp.role);
 
   const { data: people, count: total, error } = await query;
@@ -45,7 +47,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: SP
       <section className="rounded-[10px] border border-a-rule bg-a-sheet">
         <FilterBar>
           <label className="sr-only" htmlFor="q">بحث</label>
-          <input id="q" name="q" defaultValue={sp.q} placeholder="ابحث بالاسم أو البريد" className={cx(inputClass, 'h-9 w-full sm:w-64')} />
+          <input id="q" name="q" defaultValue={sp.q} placeholder="ابحث بالاسم أو البريد أو الجوال" className={cx(inputClass, 'h-9 w-full sm:w-64')} />
           <label className="sr-only" htmlFor="role">نوع الحساب</label>
           <select id="role" name="role" defaultValue={sp.role ?? ''} className={cx(inputClass, 'h-9 w-auto')}>
             <option value="">كل الحسابات</option>
@@ -73,6 +75,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: SP
                             {p.role === 'admin' && <Pill tone="info">مدير</Pill>}
                           </span>
                           <span className="block text-xs text-a-mute" dir="ltr">{p.email}</span>
+                          {p.phone && <span className="block text-xs text-a-mute" dir="ltr">{p.phone}</span>}
                         </Link>
                       </TD>
                       <TD className="text-a-mute">{date(p.created_at)}</TD>
@@ -87,7 +90,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: SP
             <Pagination page={page} total={total ?? 0} pageSize={PAGE_SIZE} basePath="/admin/customers" params={{ q: sp.q, role: sp.role }} />
           </>
         ) : (
-          <EmptyState title={filtered ? 'لا حسابات مطابقة' : 'لا يوجد عملاء بعد'} body={filtered ? 'جرّب اسماً أو بريداً آخر.' : 'يظهر العملاء هنا بعد تسجيلهم في المتجر.'} />
+          <EmptyState title={filtered ? 'لا حسابات مطابقة' : 'لا يوجد عملاء بعد'} body={filtered ? 'جرّب اسماً أو بريداً أو رقماً آخر.' : 'يظهر العملاء هنا بعد تسجيلهم في المتجر.'} />
         )}
       </section>
     </>

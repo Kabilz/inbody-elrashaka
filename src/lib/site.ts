@@ -7,3 +7,7 @@ export const SITE_URL = (
 export const SITE_NAME = 'روح الرشاقة';
 export const SITE_DESCRIPTION =
   'مركز لياقة وتغذية صحية في السعودية: خبراء تغذية، فحص InBody، اشتراكات وأنظمة غذائية، وسناكس صحية.';
+
+/** From the Ministry of Commerce certificate (issued 23/05/2026). */
+export const STORE_LEGAL_NAME = 'مؤسسة روح الرشاقة';
+export const STORE_COMMERCIAL_REGISTER = '7054433326';

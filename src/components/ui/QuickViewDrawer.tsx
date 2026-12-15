@@ -57,7 +57,7 @@ export default function QuickViewDrawer({ isOpen, onClose, product }: QuickViewD
 
         <div className={styles.content}>
           <div className={styles.logo}>
-            <img src="/logo.png" alt="نحو الرشاقة" />
+            <img src="/logo.png" alt="روح الرشاقة" />
           </div>
 
           <div className={styles.imageWrap}>

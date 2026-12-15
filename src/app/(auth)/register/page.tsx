@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { saudiMobile } from '@/lib/phone';
 import styles from '../AuthLayout.module.css';
 
 export default function RegisterPage() {
@@ -13,7 +14,6 @@ export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [phoneCountryCode, setPhoneCountryCode] = useState('+966');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [address, setAddress] = useState('');
   const [password, setPassword] = useState('');
@@ -81,6 +81,16 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!phoneNumber.trim()) {
+      setError('يرجى إدخال رقم الجوال');
+      return;
+    }
+
+    if (!saudiMobile(phoneNumber)) {
+      setError('يرجى إدخال رقم جوال سعودي صحيح، مثل 05XXXXXXXX');
+      return;
+    }
+
     if (!password) {
       setError('يرجى إدخال كلمة المرور');
       return;
@@ -104,14 +114,13 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const fullPhone = phoneNumber.trim() ? `${phoneCountryCode} ${phoneNumber.trim()}` : '';
-      // @ts-ignore
+      const fullPhone = saudiMobile(phoneNumber) ?? '';
       const { error: signUpError, data } = await signUp(email.trim(), password, {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         phone: fullPhone,
         address: address.trim(),
-      } as any);
+      });
 
       if (signUpError) {
         if (signUpError.message.toLowerCase().includes('already registered') || signUpError.message.toLowerCase().includes('user already exists')) {
@@ -144,11 +153,12 @@ export default function RegisterPage() {
   const handleResendConfirmation = async () => {
     setResendStatus('جاري إعادة الإرسال...');
     try {
-      const fullPhone = phoneNumber.trim() ? `${phoneCountryCode} ${phoneNumber.trim()}` : '';
+      const fullPhone = saudiMobile(phoneNumber) ?? '';
       const { error: resendErr } = await signUp(email.trim(), password, {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         phone: fullPhone,
+        address: address.trim(),
       });
       if (resendErr) {
         setResendStatus('حدث خطأ، يرجى الانتظار قليلاً قبل المحاولة مجدداً');
@@ -295,34 +305,25 @@ export default function RegisterPage() {
         {/* Phone Field */}
         <div className={styles.formGroup}>
           <label className={styles.label} htmlFor="reg-phone">
-            رقم الجوال <span style={{ fontWeight: 'normal', color: 'var(--text-muted)', fontSize: '0.85rem' }}>(اختياري)</span>
+            رقم الجوال
           </label>
           <div className={styles.phoneWrap}>
             <input
               id="reg-phone"
               type="tel"
               className={styles.phoneInput}
-              placeholder="5xxxxxxxx"
+              placeholder="05XXXXXXXX"
+              inputMode="tel"
+              autoComplete="tel"
+              required
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
+              onChange={(e) => {
+                setPhoneNumber(e.target.value);
+                if (error) setError('');
+              }}
               disabled={loading}
             />
-            <select
-              className={styles.countryCodeSelect}
-              value={phoneCountryCode}
-              onChange={(e) => setPhoneCountryCode(e.target.value)}
-              disabled={loading}
-              aria-label="رمز الدولة"
-            >
-              <option value="+966">🇸🇦 +966</option>
-              <option value="+20">🇪🇬 +20</option>
-              <option value="+971">🇦🇪 +971</option>
-              <option value="+965">🇰🇼 +965</option>
-              <option value="+974">🇶🇦 +974</option>
-              <option value="+968">🇴🇲 +968</option>
-              <option value="+973">🇧🇭 +973</option>
-              <option value="+962">🇯🇴 +962</option>
-            </select>
+            <span className={styles.countryCode}>+966</span>
           </div>
         </div>
 

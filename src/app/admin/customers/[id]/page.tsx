@@ -79,6 +79,8 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <aside className="space-y-6">
           <Panel title="التواصل">
             <a href={`mailto:${person.email}`} className="text-sm text-a-leaf-dark hover:underline" dir="ltr">{person.email}</a>
+            {person.phone && <p className="mt-2 text-sm"><a href={`tel:${person.phone}`} className="text-a-leaf-dark hover:underline" dir="ltr">{person.phone}</a></p>}
+            {person.address && <p className="mt-2 text-sm text-a-ink-2">{person.address}</p>}
           </Panel>
           <Panel title="العناوين">
             {addresses?.length ? (

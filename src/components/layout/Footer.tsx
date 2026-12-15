@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from './Footer.module.css';
 import { createClient } from '@/utils/supabase/client';
+import { STORE_COMMERCIAL_REGISTER, STORE_LEGAL_NAME } from '@/lib/site';
 
 type Store = {
   description: string; phone: string; whatsapp: string; email: string;
@@ -13,7 +14,7 @@ type Store = {
 const DEFAULTS: Store = {
   description: '"روح الرشاقة" هو المركز الفريد كلياً في السعودية برؤيته في دعم رواده لإتباع أنماط الحياة الصحية من خلال أفضل خبراء التغذية و أنظمة غذائية ذكية ومنتجات منوعة تمكن من الوصول إلي الوزن المثالي',
   phone: '0591640335', whatsapp: '966591640335', email: '',
-  instagram: '', snapchat: '', facebook: '', commercial_register: '0192992929292', vat_number: '11111111111111111',
+  instagram: '', snapchat: '', facebook: '', commercial_register: STORE_COMMERCIAL_REGISTER, vat_number: '',
 };
 
 /** Store contact details saved from /admin/settings, falling back to the built-in values. */
@@ -57,7 +58,8 @@ export default function Footer() {
         {/* Commercial Registry */}
         <div className={styles.registryBlock}>
           <div className={styles.registryText}>
-            <div>السجل التجاري</div>
+            <div>{STORE_LEGAL_NAME}</div>
+            <div>السجل التجاري (الرقم الوطني الموحد)</div>
             <div style={{ fontWeight: 800 }}>{store.commercial_register}</div>
           </div>
           <div className={styles.registryImgWrap}>
@@ -92,7 +94,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* VAT Block */}
+        {/* VAT Block — only once a VAT number is saved in /admin/settings */}
+        {store.vat_number && (
         <div className={styles.vatBlock}>
           <div className={styles.vatText}>
             <div>الرقم الضريبي</div>
@@ -100,6 +103,7 @@ export default function Footer() {
           </div>
           <img src="https://cdn.salla.network/images/tax.png?v=2.0.5" alt="الرقم الضريبي" className={styles.vatImg} />
         </div>
+        )}
       </div>
 
 

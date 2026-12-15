@@ -112,6 +112,10 @@ export default function AccountPage() {
               <span className={styles.infoValue} style={{ direction: 'ltr' }}>{profile?.phone || 'غير مسجل'}</span>
             </div>
             <div className={styles.infoRow}>
+              <span className={styles.infoLabel}>العنوان:</span>
+              <span className={styles.infoValue}>{profile?.address || 'غير مسجل'}</span>
+            </div>
+            <div className={styles.infoRow}>
               <span className={styles.infoLabel}>تاريخ الانضمام:</span>
               <span className={styles.infoValue}>{formattedDate}</span>
             </div>

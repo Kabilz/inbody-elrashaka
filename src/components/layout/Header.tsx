@@ -186,7 +186,7 @@ export default function Header() {
               </Link>
 
               <button
-                className={styles.iconBtn}
+                className={`${styles.iconBtn} ${styles.desktopOnlyBtn}`}
                 aria-label="بحث"
                 title="بحث"
                 onClick={() => setIsSearchOpen(true)}

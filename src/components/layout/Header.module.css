@@ -294,6 +294,41 @@
   transform: translateX(0);
 }
 
+/* On phones the menu is a bottom sheet, rising from the bottom bar */
+@media (max-width: 768px) {
+  .mobileMenuContent {
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
+    transform: translateY(100%);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobileMenuOpen .mobileMenuContent {
+    transform: translateY(0);
+  }
+
+  .menuHead::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transform: translateX(-50%);
+  }
+
+  .menuHead {
+    position: relative;
+    padding-top: 12px;
+  }
+}
+
 /* The site-wide `transition: all` would also fade each item's inherited visibility,
    leaving the close button unfocusable for a moment after the menu opens */
 .mobileMenuContent * {

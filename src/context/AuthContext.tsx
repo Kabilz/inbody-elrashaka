@@ -3,12 +3,14 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { User, Session, AuthError } from '@supabase/supabase-js';
 import { createClient } from '@/utils/supabase/client';
+import { cleanPhone } from '@/lib/phone';
 
 export interface UserProfile {
   firstName: string;
   lastName: string;
   fullName: string;
   phone: string;
+  address: string;
   email: string;
 }
 
@@ -18,7 +20,7 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: AuthError | null; data: { user: User | null; session: Session | null } | null }>;
-  signUp: (email: string, password: string, metadata: { firstName: string; lastName: string; phone?: string }) => Promise<{ error: AuthError | null; data: { user: User | null; session: Session | null } | null }>;
+  signUp: (email: string, password: string, metadata: { firstName: string; lastName: string; phone?: string; address?: string }) => Promise<{ error: AuthError | null; data: { user: User | null; session: Session | null } | null }>;
   signOut: () => Promise<{ error: AuthError | null }>;
   resetPassword: (email: string) => Promise<{ error: AuthError | null }>;
   updatePassword: (password: string) => Promise<{ error: AuthError | null }>;
@@ -39,7 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const firstName = meta.first_name || meta.firstName || '';
     const lastName = meta.last_name || meta.lastName || '';
     const fullName = meta.full_name || (firstName && lastName ? `${firstName} ${lastName}` : firstName || u.email?.split('@')[0] || 'المستخدم');
-    const phone = meta.phone || u.phone || '';
+    const phone = cleanPhone(meta.phone || u.phone || '');
+    const address = meta.address || '';
     const email = u.email || '';
 
     return {
@@ -47,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       lastName,
       fullName,
       phone,
+      address,
       email,
     };
   }, []);
@@ -107,7 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signUp = async (
     email: string,
     password: string,
-    metadata: { firstName: string; lastName: string; phone?: string }
+    metadata: { firstName: string; lastName: string; phone?: string; address?: string }
   ) => {
     try {
       const result = await supabase.auth.signUp({
@@ -119,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             last_name: metadata.lastName.trim(),
             full_name: `${metadata.firstName.trim()} ${metadata.lastName.trim()}`.trim(),
             phone: metadata.phone?.trim() || '',
+            address: metadata.address?.trim() || '',
           },
           emailRedirectTo: typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined,
         },

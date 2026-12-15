@@ -229,7 +229,7 @@
   text-align: left;
 }
 
-.countryCodeSelect {
+.countryCode {
   padding: 10px 14px;
   background: var(--bg-grey);
   border: none;
@@ -237,8 +237,9 @@
   color: var(--text-main);
   font-weight: 700;
   font-size: 0.9rem;
-  cursor: pointer;
-  outline: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
   direction: ltr;
 }
 

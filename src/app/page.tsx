@@ -6,7 +6,7 @@ import ProductCard from '@/components/ui/ProductCard';
 import ProductSlider from '@/components/sections/ProductSlider';
 import TestimonialsSlider from '@/components/sections/TestimonialsSlider';
 import Link from 'next/link';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, STORE_COMMERCIAL_REGISTER, STORE_LEGAL_NAME } from '@/lib/site';
 
 import { getAllCategories, getProductsByCategory, getSiteSetting } from '@/services/db';
 import { HOME_FIXED_SLUGS, categoryHref } from '@/lib/categoryLinks';
@@ -67,6 +67,8 @@ export default async function Home() {
             url: SITE_URL,
             logo: `${SITE_URL}/logo.png`,
             image: `${SITE_URL}/logo.png`,
+            legalName: STORE_LEGAL_NAME,
+            identifier: { '@type': 'PropertyValue', propertyID: 'CR', value: STORE_COMMERCIAL_REGISTER },
             telephone: '+966591640335',
             priceRange: '$$',
             address: { '@type': 'PostalAddress', addressCountry: 'SA' },
@@ -79,6 +81,7 @@ export default async function Home() {
         <HeroSlider slides={Array.isArray(heroSlides) ? heroSlides : undefined} />
 
         {/* ═══ 4. وصل حديثاً (New Arrivals — Tab Style) ═══ */}
+        {PRODUCTS_NEW.length > 0 && (
         <section className="container" style={{ marginBottom: '48px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
             <span style={{
@@ -100,8 +103,10 @@ export default async function Home() {
             ))}
           </div>
         </section>
+        )}
 
-        {/* ═══ 5. عروض الصيف (Summer Offers) ═══ */}
+        {/* ═══ 5. عروض الصيف (Summer Offers) — hidden while it has no products ═══ */}
+        {PRODUCTS_SUMMER.length > 0 && (
         <section className="container" style={{ marginBottom: '48px' }}>
           <div className="d-flex justify-between align-center mb-24">
             <h2 className="section-title mb-0" style={{ flex: 1 }}>
@@ -115,8 +120,17 @@ export default async function Home() {
             ))}
           </div>
         </section>
+        )}
 
-        {/* ═══ 6. Two Banners ═══ */}
+        {/* ═══ 6. سناكس — same place as on tofitness: before the booking banner and subscriptions ═══ */}
+        <WideBanner banner={banners.snacks} />
+        <ProductSlider
+          title="سناكس"
+          products={PRODUCTS_SNACKS}
+          viewAllLink="/snacks"
+        />
+
+        {/* ═══ 7. Two Banners ═══ */}
         <section className="container" style={{ marginBottom: '48px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
             <BannerLink banner={banners.booking} style={{ aspectRatio: '3/2' }}>
@@ -129,7 +143,7 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ═══ 7. عروض الاشتراكات (Subscription Offers — Tab Style) ═══ */}
+        {/* ═══ 8. عروض الاشتراكات (Subscription Offers — Tab Style) ═══ */}
         <section className="container" style={{ marginBottom: '48px', paddingTop: '40px', paddingBottom: '40px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
             <span style={{
@@ -152,19 +166,8 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ═══ 8. Full-width Banner ═══ */}
+        {/* ═══ 9. Full-width Banner ═══ */}
         <WideBanner banner={banners.body_goal} />
-
-
-        {/* ═══ 10. Another Full-width Banner ═══ */}
-        <WideBanner banner={banners.snacks} />
-
-        {/* ═══ 11. سناكس (Product Slider) ═══ */}
-        <ProductSlider
-          title="سناكس"
-          products={PRODUCTS_SNACKS}
-          viewAllLink="/snacks"
-        />
 
         {extraSections.map((c) => (
           <ProductSlider key={c.slug} title={c.name} products={c.products} viewAllLink={categoryHref(c.slug)} />
