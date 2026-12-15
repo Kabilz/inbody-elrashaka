@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { parseISOField } from '@/lib/datetime';
 import { type ActionState, dbError, fail, list, num, optStr, slugify, str } from '@/lib/admin/form';
 import { HOME_BANNER_SLOTS } from '@/lib/homeBanners';
+import { parseHeroSlides } from '@/lib/heroSlides';
 
 /* ── Blog ───────────────────────────────────────────── */
 
@@ -65,20 +66,10 @@ export async function deletePost(id: string): Promise<ActionState> {
 
 export async function saveHeroSlides(_: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
-  const images = fd.getAll('slide_image').map(String);
-  const titles = fd.getAll('slide_title').map(String);
-  const descs = fd.getAll('slide_desc').map(String);
-  const links = fd.getAll('slide_link').map(String);
+  const parsed = parseHeroSlides(fd);
+  if ('error' in parsed) return { ok: false, message: parsed.error };
 
-  const slides = images
-    .map((image, i) => ({ image: image.trim(), title: (titles[i] ?? '').trim(), desc: (descs[i] ?? '').trim(), link: (links[i] ?? '').trim() || '/' }))
-    .filter((s) => s.image);
-
-  if (!slides.length) return { ok: false, message: 'أضف شريحة واحدة على الأقل بصورة' };
-  const badLink = slides.find((s) => !/^(\/|https?:\/\/)/.test(s.link));
-  if (badLink) return { ok: false, message: `رابط الزر "${badLink.link}" يجب أن يبدأ بـ / أو https://` };
-
-  const { error } = await supabase.from('site_settings').upsert({ key: 'hero_slides', value: slides, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  const { error } = await supabase.from('site_settings').upsert({ key: 'hero_slides', value: parsed.slides, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (error) return dbError(error);
   updateTag(STORE_TAG);
   revalidatePath('/', 'layout');

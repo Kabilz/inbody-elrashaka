@@ -74,6 +74,11 @@ export function ActionForm({
   // clear the fields after the action runs — a failed save keeps what was typed.
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Saving mid-upload would store the old image and lose the new one.
+    if (e.currentTarget.querySelector('[data-uploading]')) {
+      toast.error('انتظر حتى يكتمل رفع الصورة ثم احفظ');
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     startTransition(() => formAction(fd));
   };
@@ -203,6 +208,7 @@ export function QuickAction({ action, children, variant = 'secondary', className
 
 /* ── Image picker (uploads to the "media" bucket) ───── */
 
+const IMAGE_LINK = /^(https?:\/\/|\/)./;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export async function uploadToMedia(file: File, folder: string) {
@@ -242,6 +248,11 @@ export function ImagePicker({
 
   const add = (list: string[]) => setUrls((cur) => (multiple ? [...cur, ...list] : list.slice(-1)));
 
+  // A link typed or pasted but not yet added with the button still counts when saving.
+  const typed = manual.trim();
+  const typedOk = IMAGE_LINK.test(typed);
+  const submitted = !typedOk ? urls : multiple ? [...new Set([...urls, typed])] : [typed];
+
   const onFiles = async (files: FileList | null) => {
     if (!files?.length) return;
     setBusy(true);
@@ -268,12 +279,12 @@ export function ImagePicker({
     });
 
   return (
-    <div>
+    <div data-uploading={busy || undefined}>
       <span id={id} className="mb-1.5 block text-sm font-medium text-a-ink-2">{label}</span>
-      {urls.map((u) => (
+      {submitted.map((u) => (
         <input key={u} type="hidden" name={name} value={u} />
       ))}
-      {alwaysSubmit && urls.length === 0 && <input type="hidden" name={name} value="" />}
+      {alwaysSubmit && submitted.length === 0 && <input type="hidden" name={name} value="" />}
 
       <div className="flex flex-wrap gap-3" aria-labelledby={id}>
         {urls.map((u, i) => (
@@ -325,7 +336,7 @@ export function ImagePicker({
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              if (/^(https?:\/\/|\/)/.test(manual.trim())) { add([manual.trim()]); setManual(''); }
+              if (typedOk) { add([typed]); setManual(''); }
             }
           }}
         />
@@ -333,7 +344,7 @@ export function ImagePicker({
           type="button"
           className={cx(btn.secondary, btn.small, 'h-9')}
           onClick={() => {
-            if (/^(https?:\/\/|\/)/.test(manual.trim())) { add([manual.trim()]); setManual(''); }
+            if (typedOk) { add([typed]); setManual(''); }
             else toast.error('أدخل رابطاً يبدأ بـ https:// أو /');
           }}
         >
