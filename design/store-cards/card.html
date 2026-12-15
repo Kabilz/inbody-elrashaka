@@ -1,0 +1,50 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<style>
+@font-face{font-family:C;src:url(../../src/app/fonts/cairo-arabic.woff2);font-weight:200 1000;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:C;src:url(../../src/app/fonts/cairo-latin.woff2);font-weight:200 1000;unicode-range:U+0000-00FF}
+*{box-sizing:border-box;margin:0}
+body{width:1000px;height:1000px;position:relative;overflow:hidden;font-family:C;color:var(--ink);background:var(--bg)}
+svg{position:absolute;inset:0}
+.logo{position:absolute;left:36px;top:30px;width:230px}
+.txt{position:absolute;right:64px;top:56px;width:660px}
+.kind{font-size:58px;font-weight:700;line-height:1.3}
+.kind+.name{margin-top:14px}
+.name{font-weight:900;line-height:1.22;letter-spacing:-1px}
+.dur{position:absolute;right:64px;bottom:36px;font-weight:900;font-size:78px;line-height:1.2}
+/* price */
+.price .logo{width:270px;left:40px;top:30px}
+.price .patch{position:absolute;left:0;top:0;width:400px;height:400px;background:#fff;border-radius:0 0 210px 0}
+.num{position:absolute;right:56px;top:408px;font-size:270px;font-weight:900;line-height:1;letter-spacing:-12px}
+.cur{position:absolute;left:215px;top:552px;font-size:88px;font-weight:800;line-height:1}
+.list{position:absolute;right:72px;bottom:44px;font-size:44px;font-weight:700;line-height:1.6}
+/* snacks */
+.snack .items{position:absolute;right:64px;top:392px;font-size:40px;font-weight:700;line-height:1.72}
+.snack img.p{position:absolute;filter:drop-shadow(0 22px 18px rgba(74,36,16,.28))}
+</style><body><script>
+const q=new URLSearchParams(location.search),k=q.get('k')||'card',n=+(q.get('n')||3);
+const T={slim:['#DCEBC6','#1F4012'],power:['#F8CFC4','#5A0F0C'],kids:['#FFDF85','#3F4A0C'],health:['#C6E6DF','#123F38']};
+const [bg,ink]=k==='price'?['#2C5219','#fff']:k==='snack'?['#FFD978','#4A2410']:T[q.get('t')||'slim'];
+document.body.style.setProperty('--bg',bg);document.body.style.setProperty('--ink',ink);document.body.className=k;
+// One leaf per month of the subscription, with the apple at the end of the branch.
+function branch(d,months,{s0,stem='#5C8A2E',a0=.13,a1=.87}){
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1000 1000');
+  svg.innerHTML=`<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9CCB3B"/><stop offset="1" stop-color="#4E8F22"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F7F1E"/><stop offset="1" stop-color="#1E5A14"/></linearGradient><radialGradient id="r" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FF4A3A"/><stop offset=".55" stop-color="#E3110F"/><stop offset="1" stop-color="#A80808"/></radialGradient></defs><path d="${d}" fill="none" stroke="${stem}" stroke-width="15" stroke-linecap="round"/>`;
+  document.body.append(svg);const p=svg.querySelector('path'),L=p.getTotalLength();let h='';
+  for(let i=0;i<months;i++){const t=months===1?.48:a0+(a1-a0)*i/(months-1),A=p.getPointAtLength(L*t),B=p.getPointAtLength(L*t+2);
+    const ang=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI+(i%2?48:-52),s=s0*(1-.18*t);
+    h+=`<g transform="translate(${A.x} ${A.y}) rotate(${ang}) scale(${s})"><path d="M0 0C22-52 92-74 168-22C118-14 56-8 0 0Z" fill="url(#a)"/><path d="M0 0C40 44 116 46 168-22C118-14 56-8 0 0Z" fill="url(#b)"/></g>`}
+  const E=p.getPointAtLength(L);
+  h+=`<g transform="translate(${E.x} ${E.y}) scale(${q.get('as')||.88})"><path d="M0 34C-34 6-104 16-108 92C-111 160-62 216-32 214C-16 213-10 205 0 205C10 205 16 213 32 214C62 216 111 160 108 92C104 16 34 6 0 34Z" fill="url(#r)"/><path d="M-80 84C-78 58-62 46-44 44" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="11" stroke-linecap="round"/><path d="M0 46C-2 24-2 10 0-4" stroke="#3B5C1D" stroke-width="13" stroke-linecap="round" fill="none"/></g>`;
+  svg.insertAdjacentHTML('beforeend',h)}
+const add=h=>document.body.insertAdjacentHTML('beforeend',h),logo='<img class="logo" src="logo.png">';
+const months=n===1?'شهر واحد':n<=10?n+' أشهر':n+' شهرًا';
+if(k==='card'){
+  branch('M-20 965C170 955 240 800 420 785S680 750 770 625',n,{s0:n>8?.95:n>4?1.2:1.5,a1:n===5||n===9?.8:n>4?.87:.74});
+  add(`${logo}<div class="txt"><div class="kind">${q.get('kind')||'باقة'}</div><div class="name" style="font-size:${q.get('fs')||104}px">${q.get('name').replaceAll('|','<br>')}</div></div><div class="dur">${months}</div>`);
+}else if(k==='price'){
+  n>1?branch('M-20 1000C60 960 110 860 240 745',n,{s0:.95,stem:'#8DBB4A',a0:.14,a1:.66}):branch('M-20 985C90 970 150 900 175 780',n,{s0:1.7,stem:'#8DBB4A'});
+  add(`<div class="patch"></div>${logo}<div class="kind" style="position:absolute;right:64px;top:64px;font-size:112px;line-height:1.3;font-weight:900">اشتراك<br>${months}</div><div class="num">${q.get('p')}</div><div class="cur">ريال</div><div class="list">برنامج غذائي يتغير كل أسبوع<br>متابعة مع أخصائي التغذية<br>فحوصات دورية</div>`);
+}else{
+  add(`${logo}<div class="txt"><div class="name" style="font-size:132px">بوكس السناكس</div></div><div class="items">جرانولا لوز بالعسل<br>جرانولا فراولة<br>بروتين بار فول سوداني<br>كيتو كوكيز شوكولاتة<br>كوكيز القرفة والجوز<br>كعك مارشملو<br>كعك فراولة</div><img class="p" src="cookie.png" style="width:385px;left:44px;top:425px;transform:rotate(-9deg)"><img class="p" src="bar.png" style="width:470px;left:36px;top:795px;transform:rotate(4deg)">`);
+}
+</script></body></html>
