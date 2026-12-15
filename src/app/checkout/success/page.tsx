@@ -8,7 +8,7 @@ import Footer from '@/components/layout/Footer';
 import { createClient } from '@/utils/supabase/client';
 import s from '../Checkout.module.css';
 
-type Order = { order_number: number; total: number; shipping_total: number; discount_total: number; shipping_address: { city?: string; phone?: string } | null };
+type Order = { order_number: number; total: number; payment_method?: string; payment_status?: string; shipping_total: number; discount_total: number; shipping_address: { city?: string; phone?: string } | null };
 
 export default function OrderSuccessPage() {
   return (
@@ -28,7 +28,7 @@ function OrderSuccess() {
     // Customers can only read their own orders (database rules)
     createClient()
       .from('orders')
-      .select('order_number, total, shipping_total, discount_total, shipping_address')
+      .select('order_number, total, shipping_total, discount_total, shipping_address, payment_method, payment_status')
       .eq('order_number', Number(n))
       .maybeSingle()
       .then(({ data }) => setOrder(data as Order | null));
@@ -48,11 +48,16 @@ function OrderSuccess() {
             <p>
               الإجمالي {Number(order.total).toLocaleString('ar-SA')} ر.س
               {Number(order.shipping_total) > 0 ? ` شامل الشحن ${Number(order.shipping_total).toLocaleString('ar-SA')} ر.س` : '، والشحن مجاني'}
-              ، الدفع عند الاستلام.
+              {order.payment_status === 'paid' ? '، تم الدفع بنجاح.' : order.payment_method === 'moyasar' ? '، بانتظار تأكيد الدفع.' : '، الدفع عند الاستلام.'}
             </p>
           )}
           <p>سيتواصل معك فريقنا {order?.shipping_address?.phone ? `على ${order.shipping_address.phone}` : ''} لتأكيد الطلب وموعد التوصيل.</p>
-          <Link href="/" className={s.primaryBtn}>متابعة التسوق</Link>
+          {order?.payment_method === 'moyasar' && order.payment_status !== 'paid' ? (
+            <Link href={`/checkout/pay?order=${order.order_number}`} className={s.primaryBtn}>إكمال الدفع</Link>
+          ) : (
+            <Link href="/" className={s.primaryBtn}>متابعة التسوق</Link>
+          )}
+          <Link href="/account" className={s.secondaryBtn}>عرض طلباتي</Link>
         </div>
       </main>
       <Footer />

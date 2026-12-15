@@ -5,7 +5,15 @@ declare
   v_user uuid := (select id from public.profiles where email = 'user@user.co');
   v_err text;
   v_rows int;
+  v_other uuid := (select id from public.profiles where email <> 'user@user.co' limit 1);
+  v_own_order uuid;
+  v_other_order uuid;
 begin
+  -- One order per account; explicit numbers so the live order sequence is not used up
+  insert into public.orders (order_number, user_id, subtotal, total) overriding system value values (-1, v_user, 1, 1) returning id into v_own_order;
+  insert into public.orders (order_number, user_id, subtotal, total) overriding system value values (-2, v_other, 1, 1) returning id into v_other_order;
+  insert into public.order_items (order_id, product_name, quantity, price, total) values (v_own_order, 'own', 1, 1, 1), (v_other_order, 'other', 1, 1, 1);
+
   perform set_config('request.jwt.claims', json_build_object('sub', v_user, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
 
@@ -43,6 +51,18 @@ begin
   update public.products set price = 1 where true;
   get diagnostics v_rows = row_count;
   if v_rows > 0 then raise exception 'FAIL 5: customer changed % product prices', v_rows; end if;
+
+  -- 6. A customer sees their own orders and items, and nobody else's
+  if v_other is null then raise exception 'FAIL 6: needs a second account'; end if;
+  if not exists (select 1 from public.orders where id = v_own_order) then raise exception 'FAIL 6a: own order hidden'; end if;
+  if not exists (select 1 from public.order_items where order_id = v_own_order) then raise exception 'FAIL 6b: own items hidden'; end if;
+  if exists (select 1 from public.orders where user_id is distinct from v_user) then raise exception 'FAIL 6c: other orders readable'; end if;
+  if exists (select 1 from public.order_items where order_id = v_other_order) then raise exception 'FAIL 6d: other items readable'; end if;
+
+  -- 7. Signed-out visitors see no orders
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+  if exists (select 1 from public.orders) or exists (select 1 from public.order_items) then raise exception 'FAIL 7: visitor can read orders'; end if;
 
   raise exception 'ALL PERMISSION TESTS PASSED';
 end $$;

@@ -79,6 +79,8 @@
   padding: 14px 16px;
 }
 
+.payOption + .payOption { margin-top: 10px; }
+.payOption:has(input:not(:checked)) { border-color: var(--border); background: transparent; }
 .payOption input { margin-top: 4px; accent-color: var(--primary); }
 .payOption > span { display: flex; flex-direction: column; gap: 2px; }
 

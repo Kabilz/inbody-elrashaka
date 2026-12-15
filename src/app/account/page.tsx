@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useAuth } from '@/context/AuthContext';
+import AccountOrders from './AccountOrders';
 import styles from './Account.module.css';
 
 export default function AccountPage() {
@@ -14,7 +15,7 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push('/login');
+      router.push('/login?next=/account');
     }
   }, [loading, user, router]);
 
@@ -83,6 +84,9 @@ export default function AccountPage() {
             <span>تسجيل الخروج</span>
           </button>
         </div>
+
+        {/* Keyed by account so switching users never shows the previous one's orders */}
+        <AccountOrders key={user.id} userId={user.id} />
 
         {/* Account Details & Quick Actions */}
         <div className={styles.grid}>

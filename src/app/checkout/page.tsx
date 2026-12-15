@@ -14,6 +14,9 @@ import s from './Checkout.module.css';
 
 const CITIES = ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'تبوك', 'بريدة', 'أبها', 'خميس مشيط', 'حائل', 'جازان', 'نجران', 'الأحساء', 'ينبع', 'القطيف', 'الجبيل'];
 
+// Online payment is offered only where the Moyasar key is configured
+const ONLINE_PAYMENT = !!process.env.NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY;
+
 type Fields = { full_name: string; phone: string; city: string; address_line1: string; notes: string };
 type Errors = Partial<Record<keyof Fields, string>>;
 
@@ -36,6 +39,7 @@ export default function CheckoutPage() {
   const [submitError, setSubmitError] = useState('');
   const [placing, setPlacing] = useState(false);
   const [priceNotice, setPriceNotice] = useState('');
+  const [payment, setPayment] = useState<'moyasar' | 'cod'>(ONLINE_PAYMENT ? 'moyasar' : 'cod');
   const synced = useRef(false);
   const prefilled = useRef(false);
 
@@ -93,6 +97,7 @@ export default function CheckoutPage() {
       p_items: items.map((i) => ({ product_id: productIdOf(i), options: i.options ?? [], quantity: i.quantity })),
       p_coupon: couponCode || null,
       p_address: { ...fields, phone: fields.phone.replace(/[\s-]/g, '') },
+      p_payment_method: payment,
     });
     if (error) {
       setPlacing(false);
@@ -101,7 +106,7 @@ export default function CheckoutPage() {
     }
     const result = data as { order_number: number };
     clearCart();
-    router.replace(`/checkout/success?order=${result.order_number}`);
+    router.replace(payment === 'moyasar' ? `/checkout/pay?order=${result.order_number}` : `/checkout/success?order=${result.order_number}`);
   };
 
   if (items.length === 0 && !placing) {
@@ -173,8 +178,15 @@ export default function CheckoutPage() {
                   </div>
 
                   <h2 className={s.sectionTitle}>طريقة الدفع</h2>
+                  {ONLINE_PAYMENT && <label className={s.payOption}>
+                    <input type="radio" name="payment" value="moyasar" checked={payment === 'moyasar'} onChange={() => setPayment('moyasar')} />
+                    <span>
+                      <b>الدفع الإلكتروني</b>
+                      <span className={s.muted}>مدى، فيزا، ماستركارد أو Apple Pay.</span>
+                    </span>
+                  </label>}
                   <label className={s.payOption}>
-                    <input type="radio" name="payment" defaultChecked readOnly />
+                    <input type="radio" name="payment" value="cod" checked={payment === 'cod'} onChange={() => setPayment('cod')} />
                     <span>
                       <b>الدفع عند الاستلام</b>
                       <span className={s.muted}>ادفع نقداً أو بالبطاقة لمندوب التوصيل. سنتواصل معك لتأكيد الطلب.</span>
@@ -185,7 +197,7 @@ export default function CheckoutPage() {
                   {submitError && <p className={s.submitErr} role="alert">{submitError}</p>}
 
                   <button type="submit" className={s.primaryBtn} disabled={placing} aria-busy={placing}>
-                    {placing ? 'جارٍ تأكيد الطلب…' : 'تأكيد الطلب'}
+                    {placing ? 'جارٍ تأكيد الطلب…' : payment === 'moyasar' ? 'متابعة إلى الدفع' : 'تأكيد الطلب'}
                   </button>
                 </form>
               )}
