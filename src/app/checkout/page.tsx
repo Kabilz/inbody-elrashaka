@@ -10,6 +10,9 @@ import { useCart, productIdOf } from '@/context/CartContext';
 import { optionsExtra, optionsLabel, parseOptions } from '@/lib/productOptions';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/utils/supabase/client';
+import { useOrderQuote } from '@/components/cart/useOrderQuote';
+import TamaraWidget from '@/components/ui/TamaraWidget';
+import { TAMARA_PUBLIC_KEY, canUseTamara, startTamara } from '@/lib/startTamara';
 import s from './Checkout.module.css';
 
 const CITIES = ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'تبوك', 'بريدة', 'أبها', 'خميس مشيط', 'حائل', 'جازان', 'نجران', 'الأحساء', 'ينبع', 'القطيف', 'الجبيل'];
@@ -34,20 +37,21 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, couponCode, clearCart, syncItems } = useCart();
   const { user, profile, loading: authLoading } = useAuth();
+  const total = useOrderQuote().totals?.total ?? 0;
   const [fields, setFields] = useState<Fields>({ full_name: '', phone: '', city: '', address_line1: '', notes: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [submitError, setSubmitError] = useState('');
   const [placing, setPlacing] = useState(false);
   const [priceNotice, setPriceNotice] = useState('');
-  const [payment, setPayment] = useState<'moyasar' | 'cod'>(ONLINE_PAYMENT ? 'moyasar' : 'cod');
+  const [payment, setPayment] = useState<'moyasar' | 'tamara' | 'cod'>(ONLINE_PAYMENT ? 'moyasar' : 'cod');
   const synced = useRef(false);
   const prefilled = useRef(false);
 
-  // Prefill name and phone from the account
+  // Prefill name, phone and address from the account
   useEffect(() => {
     if (profile && !prefilled.current) {
       prefilled.current = true;
-      setFields((f) => ({ ...f, full_name: f.full_name || profile.fullName || '', phone: f.phone || profile.phone || '' }));
+      setFields((f) => ({ ...f, full_name: f.full_name || profile.fullName || '', phone: f.phone || profile.phone || '', address_line1: f.address_line1 || profile.address || '' }));
     }
   }, [profile]);
 
@@ -93,6 +97,12 @@ export default function CheckoutPage() {
       return;
     }
     setPlacing(true);
+    // Asked before placing the order, so a customer Tamara would turn down keeps the cart
+    if (payment === 'tamara' && !(await canUseTamara(total, fields.phone))) {
+      setPlacing(false);
+      setSubmitError('تمارا غير متاحة لرقم الجوال هذا حالياً، اختر طريقة دفع أخرى.');
+      return;
+    }
     const { data, error } = await createClient().rpc('place_order', {
       p_items: items.map((i) => ({ product_id: productIdOf(i), options: i.options ?? [], quantity: i.quantity })),
       p_coupon: couponCode || null,
@@ -106,6 +116,12 @@ export default function CheckoutPage() {
     }
     const result = data as { order_number: number };
     clearCart();
+    if (payment === 'tamara') {
+      const failed = await startTamara(result.order_number);
+      // The order is saved: the payment page lets the customer try again or use a card
+      if (failed) router.replace(`/checkout/pay?order=${result.order_number}&error=${encodeURIComponent(failed)}`);
+      return;
+    }
     router.replace(payment === 'moyasar' ? `/checkout/pay?order=${result.order_number}` : `/checkout/success?order=${result.order_number}`);
   };
 
@@ -185,6 +201,14 @@ export default function CheckoutPage() {
                       <span className={s.muted}>مدى، فيزا، ماستركارد أو Apple Pay.</span>
                     </span>
                   </label>}
+                  {TAMARA_PUBLIC_KEY && <label className={s.payOption}>
+                    <input type="radio" name="payment" value="tamara" checked={payment === 'tamara'} onChange={() => setPayment('tamara')} />
+                    <span>
+                      <b>تمارا</b>
+                      <span className={s.muted}>قسّم المبلغ على دفعات. تظهر لك الخطط والرسوم إن وُجدت قبل التأكيد.</span>
+                      <TamaraWidget amount={total} placement="checkout" />
+                    </span>
+                  </label>}
                   <label className={s.payOption}>
                     <input type="radio" name="payment" value="cod" checked={payment === 'cod'} onChange={() => setPayment('cod')} />
                     <span>
@@ -197,7 +221,7 @@ export default function CheckoutPage() {
                   {submitError && <p className={s.submitErr} role="alert">{submitError}</p>}
 
                   <button type="submit" className={s.primaryBtn} disabled={placing} aria-busy={placing}>
-                    {placing ? 'جارٍ تأكيد الطلب…' : payment === 'moyasar' ? 'متابعة إلى الدفع' : 'تأكيد الطلب'}
+                    {placing ? 'جارٍ تأكيد الطلب…' : payment === 'tamara' ? 'متابعة إلى تمارا' : payment === 'moyasar' ? 'متابعة إلى الدفع' : 'تأكيد الطلب'}
                   </button>
                 </form>
               )}

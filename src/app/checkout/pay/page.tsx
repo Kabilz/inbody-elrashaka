@@ -8,6 +8,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { createClient } from '@/utils/supabase/client';
 import { SITE_NAME } from '@/lib/site';
+import { TAMARA_PUBLIC_KEY, startTamara } from '@/lib/startTamara';
 import s from '../Checkout.module.css';
 
 type Order = { id: string; order_number: number; total: number; payment_method: string; payment_status: string };
@@ -32,6 +33,18 @@ function Pay() {
   const publishableKey = process.env.NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY;
   const [formError, setFormError] = useState('');
   const mounted = useRef(false);
+  const [openingTamara, setOpeningTamara] = useState(false);
+
+  const payWithTamara = async () => {
+    if (!order) return;
+    setFormError('');
+    setOpeningTamara(true);
+    const failed = await startTamara(order.order_number);
+    if (failed) {
+      setFormError(failed);
+      setOpeningTamara(false);
+    }
+  };
 
   useEffect(() => {
     if (!validNumber) return;
@@ -43,7 +56,7 @@ function Pay() {
       .maybeSingle()
       .then(({ data }) => {
         const o = data as Order | null;
-        if (!o || o.payment_method !== 'moyasar') return setLoaded('missing');
+        if (!o || o.payment_method === 'cod') return setLoaded('missing');
         if (o.payment_status === 'paid') return router.replace(`/checkout/success?order=${o.order_number}`);
         setOrder(o);
         setLoaded('ready');
@@ -98,9 +111,14 @@ function Pay() {
                   <h1 className={s.sectionTitle}>
                     طلب #{order.order_number} — الإجمالي {Number(order.total).toLocaleString('ar-SA')} ر.س
                   </h1>
-                  {!publishableKey && <p className={s.submitErr} role="alert">الدفع الإلكتروني غير مفعّل حالياً، تواصل معنا لإكمال الطلب.</p>}
+                  {!publishableKey && !TAMARA_PUBLIC_KEY && <p className={s.submitErr} role="alert">الدفع الإلكتروني غير مفعّل حالياً، تواصل معنا لإكمال الطلب.</p>}
                   {(returnedError || formError) && <p className={s.submitErr} role="alert">{formError || returnedError}</p>}
                   <div className="mysr-form" />
+                  {TAMARA_PUBLIC_KEY && (
+                    <button type="button" className={s.secondaryBtn} onClick={payWithTamara} disabled={openingTamara} aria-busy={openingTamara}>
+                      {openingTamara ? 'جارٍ فتح تمارا…' : 'الدفع عبر تمارا'}
+                    </button>
+                  )}
                 </>
               )}
             </section>

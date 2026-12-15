@@ -7,8 +7,11 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { type ActionState, bool, dbError, fail, num, optStr, str } from '@/lib/admin/form';
 import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/admin/format';
 import { parseISOField } from '@/lib/datetime';
+import { syncTamaraOrder } from '@/lib/tamara';
 
 /* ── Orders ─────────────────────────────────────────── */
+
+const PAYMENT_FIELDS = 'id, payment_method, payment_status, payment_ref';
 
 export async function updateOrder(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
@@ -16,21 +19,27 @@ export async function updateOrder(id: string, _: ActionState, fd: FormData): Pro
   const payment_status = str(fd, 'payment_status');
   if (!(status in ORDER_STATUS) || !(payment_status in PAYMENT_STATUS)) return { ok: false, message: 'حالة غير معروفة' };
 
+  const { data: before } = await supabase.from('orders').select(PAYMENT_FIELDS).eq('id', id).maybeSingle();
   const { error } = await supabase
     .from('orders')
     .update({ status, payment_status, internal_notes: optStr(fd, 'internal_notes'), updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) return dbError(error);
+  const warning = before && await syncTamaraOrder(before, { status, payment_status });
   revalidatePath('/admin', 'layout');
+  if (warning) return { ok: false, message: `حُفظ الطلب. ${warning}` };
   return { ok: true, message: 'تم تحديث الطلب' };
 }
 
 export async function setOrderStatus(id: string, status: string): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   if (!(status in ORDER_STATUS)) return { ok: false, message: 'حالة غير معروفة' };
+  const { data: before } = await supabase.from('orders').select(PAYMENT_FIELDS).eq('id', id).maybeSingle();
   const { error } = await supabase.from('orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) return dbError(error);
+  const warning = before && await syncTamaraOrder(before, { status });
   revalidatePath('/admin', 'layout');
+  if (warning) return { ok: false, message: `حُفظت الحالة. ${warning}` };
   return { ok: true, message: `حالة الطلب: ${ORDER_STATUS[status].label}` };
 }
 

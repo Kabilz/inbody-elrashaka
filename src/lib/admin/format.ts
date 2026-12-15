@@ -28,6 +28,8 @@ export const ORDER_STATUS: Record<string, { label: string; tone: Tone }> = {
   refunded: { label: 'مسترجع', tone: 'danger' },
 };
 
+export const PAYMENT_METHOD: Record<string, string> = { cod: 'الدفع عند الاستلام', moyasar: 'دفع إلكتروني (ميسر)', tamara: 'تمارا' };
+
 export const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
   pending: { label: 'غير مدفوع', tone: 'amber' },
   paid: { label: 'مدفوع', tone: 'leaf' },

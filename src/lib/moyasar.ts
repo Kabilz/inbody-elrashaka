@@ -1,5 +1,5 @@
 // Server-only module: imported by route handlers, never by client components.
-import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { adminDb } from './adminDb';
 
 // Server side of Moyasar payments. The secret key and the Supabase service
 // role key are read here only; neither ever reaches the browser.
@@ -28,14 +28,6 @@ const DECLINES: [RegExp, string][] = [
 function declineMessage(message?: string | null) {
   return DECLINES.find(([pattern]) => pattern.test(message ?? ''))?.[1]
     ?? 'رفض البنك عملية الدفع، جرّب بطاقة أخرى أو تواصل مع البنك';
-}
-
-function adminDb() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
-  return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 }
 
 async function fetchPayment(id: string): Promise<MoyasarPayment | null> {
@@ -90,14 +82,14 @@ export async function settlePayment(paymentId: string): Promise<SettleResult> {
   }
 
   const expected = Math.round(Number(order.total) * 100);
-  if (order.payment_method !== 'moyasar' || payment.currency !== 'SAR' || payment.amount !== expected) {
+  if (order.payment_method === 'cod' || payment.currency !== 'SAR' || payment.amount !== expected) {
     console.error('Moyasar payment does not match order', { paymentId: payment.id, orderId: order.id, amount: payment.amount, expected });
     return { ok: false, orderNumber, message: 'مبلغ الدفع لا يطابق الطلب، تواصل معنا' };
   }
 
   const { error } = await db
     .from('orders')
-    .update({ payment_status: 'paid', payment_ref: payment.id, paid_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .update({ payment_method: 'moyasar', payment_status: 'paid', payment_ref: payment.id, paid_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq('id', order.id)
     .in('payment_status', ['pending', 'failed']);
   if (error) {

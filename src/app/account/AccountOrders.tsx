@@ -32,7 +32,7 @@ const paymentLabel = (o: Order) =>
     : (PAYMENT_STATUS[o.payment_status] ?? PAYMENT_STATUS.pending).label;
 
 const canPayOnline = (o: Order) =>
-  o.payment_method === 'moyasar' && (o.payment_status === 'pending' || o.payment_status === 'failed')
+  o.payment_method !== 'cod' && (o.payment_status === 'pending' || o.payment_status === 'failed')
   && o.status !== 'cancelled' && o.status !== 'refunded';
 
 /** The signed-in customer's orders, read from the database. */

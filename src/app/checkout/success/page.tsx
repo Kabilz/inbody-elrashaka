@@ -48,11 +48,11 @@ function OrderSuccess() {
             <p>
               الإجمالي {Number(order.total).toLocaleString('ar-SA')} ر.س
               {Number(order.shipping_total) > 0 ? ` شامل الشحن ${Number(order.shipping_total).toLocaleString('ar-SA')} ر.س` : '، والشحن مجاني'}
-              {order.payment_status === 'paid' ? '، تم الدفع بنجاح.' : order.payment_method === 'moyasar' ? '، بانتظار تأكيد الدفع.' : '، الدفع عند الاستلام.'}
+              {order.payment_status === 'paid' ? '، تم الدفع بنجاح.' : order.payment_method !== 'cod' ? '، بانتظار تأكيد الدفع.' : '، الدفع عند الاستلام.'}
             </p>
           )}
           <p>سيتواصل معك فريقنا {order?.shipping_address?.phone ? `على ${order.shipping_address.phone}` : ''} لتأكيد الطلب وموعد التوصيل.</p>
-          {order?.payment_method === 'moyasar' && order.payment_status !== 'paid' ? (
+          {order && order.payment_method !== 'cod' && order.payment_status !== 'paid' ? (
             <Link href={`/checkout/pay?order=${order.order_number}`} className={s.primaryBtn}>إكمال الدفع</Link>
           ) : (
             <Link href="/" className={s.primaryBtn}>متابعة التسوق</Link>

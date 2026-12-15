@@ -11,6 +11,7 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/utils/supabase/client';
 import SmartImage from '@/components/ui/SmartImage';
+import TamaraWidget from '@/components/ui/TamaraWidget';
 import { shareProduct, shareMessage, toggleFavorite as toggleFav, useIsFavorite } from '@/lib/productActions';
 import { cartLineId, optionsExtra, type ChosenOptions, type ProductOption } from '@/lib/productOptions';
 
@@ -343,12 +344,7 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
 
         {/* 4. Payment Options Banners */}
         <div className={styles.paymentBanners}>
-          <div className={`${styles.banner} ${styles.tamaraBanner}`}>
-            <div className={styles.bannerTextRight}>
-              أو قسم فاتورتك بقيمة <b>{(price / 4).toFixed(2)} ر.س</b> على 4 دفعات بدون رسوم تأخير، متوافقة مع الشريعة الإسلامية <b>اعرف أكثر</b>
-            </div>
-            <span className={styles.tabbyLogoBox} style={{ background: '#1d1d1b', color: '#fff', textTransform: 'lowercase' }}>tamara</span>
-          </div>
+          <TamaraWidget amount={price} />
 
           <div className={`${styles.banner} ${styles.tabbyBanner}`}>
             <div className={styles.bannerTextRight}>

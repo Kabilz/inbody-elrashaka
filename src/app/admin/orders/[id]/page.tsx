@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAdminOrRedirect } from '@/lib/admin/auth';
-import { ORDER_STATUS, PAYMENT_STATUS, count, date, sar } from '@/lib/admin/format';
+import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS, count, date, sar } from '@/lib/admin/format';
 import { setOrderStatus } from '@/actions/admin/sales';
 import { QuickAction } from '@/components/admin/client';
 import { PageHeader, Panel, Pill, TD, TH, Table } from '@/components/admin/ui';
@@ -93,6 +93,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <div className="flex justify-between"><dt className="text-a-mute">الشحن</dt><dd>{Number(order.shipping_total) ? sar(order.shipping_total) : 'مجاني'}</dd></div>
               {Number(order.tax_total) > 0 && <div className="flex justify-between"><dt className="text-a-mute">الضريبة</dt><dd>{sar(order.tax_total)}</dd></div>}
               <div className="flex justify-between border-t border-a-rule pt-2 text-base font-semibold"><dt>الإجمالي</dt><dd>{sar(order.total)}</dd></div>
+              <div className="flex justify-between"><dt className="text-a-mute">طريقة الدفع</dt><dd>{PAYMENT_METHOD[order.payment_method] ?? order.payment_method}</dd></div>
             </dl>
           </Panel>
 
