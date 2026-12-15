@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import ProductViewClient from './ProductClient';
-import { getProductBySlugOrId, getProductsByCategory } from '@/services/db';
+import { getApprovedReviews, getProductBySlugOrId, getProductsByCategory } from '@/services/db';
+import { formatDate } from '@/app/blog/formatDate';
 import { notFound } from 'next/navigation';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { createPublicClient } from '@/lib/storeCache';
@@ -52,7 +53,12 @@ export default async function ProductViewPage({ params }: { params: Promise<{ id
   }
 
   // Fetch some products for related/bundle (we just get 5 new arrivals as fallback)
-  const relatedProducts = await getProductsByCategory('new-arrivals');
+  const [relatedProducts, approvedReviews] = await Promise.all([
+    getProductsByCategory('new-arrivals'),
+    getApprovedReviews(product.id),
+  ]);
+  // Dates are written here so the server and the browser always show the same text
+  const reviews = approvedReviews.map(({ createdAt, ...r }) => ({ ...r, date: formatDate(createdAt) }));
 
   // Filter out the current product
   const filteredRelated = relatedProducts.filter((p: any) => p.id !== product.id);
@@ -86,6 +92,7 @@ export default async function ProductViewPage({ params }: { params: Promise<{ id
       <ProductViewClient
         product={product}
         relatedProducts={filteredRelated}
+        reviews={reviews}
       />
     </>
   );

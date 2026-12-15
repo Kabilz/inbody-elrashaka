@@ -8,6 +8,8 @@ import ProductSlider from '@/components/sections/ProductSlider';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { createClient } from '@/utils/supabase/client';
 import SmartImage from '@/components/ui/SmartImage';
 import { shareProduct, shareMessage, toggleFavorite as toggleFav, useIsFavorite } from '@/lib/productActions';
 import { cartLineId, optionsExtra, type ChosenOptions, type ProductOption } from '@/lib/productOptions';
@@ -27,9 +29,10 @@ const descriptionParagraphs = (text?: string | null) =>
 interface ProductViewClientProps {
   product: any;
   relatedProducts: any[];
+  reviews: { id: string; rating: number; comment: string | null; date: string }[];
 }
 
-export default function ProductViewClient({ product: foundProduct, relatedProducts: ALL_PRODUCTS }: ProductViewClientProps) {
+export default function ProductViewClient({ product: foundProduct, relatedProducts: ALL_PRODUCTS, reviews }: ProductViewClientProps) {
   // Fallback data
   // Pictures of each flavour/size join the gallery, so picking one can show it
   const optionImages: string[] = (foundProduct.options ?? [])
@@ -66,6 +69,40 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
   };
 
   const toggleFavorite = () => toggleFav(foundProduct.id);
+
+  // Review form: saved as "pending"; an admin publishes it from /admin/reviews
+  const { user, loading: authLoading } = useAuth();
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [reviewError, setReviewError] = useState('');
+  const [reviewSent, setReviewSent] = useState(false);
+  const [sendingReview, setSendingReview] = useState(false);
+
+  const sendReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || sendingReview) return;
+    setReviewError('');
+    if (!rating) {
+      setReviewError('اختر عدد النجوم أولاً');
+      return;
+    }
+    setSendingReview(true);
+    const { error } = await createClient().from('reviews').insert({
+      product_id: foundProduct.id,
+      user_id: user.id,
+      rating,
+      comment: comment.trim() || null,
+    });
+    setSendingReview(false);
+    if (error) {
+      console.error('Error sending review:', error);
+      setReviewError('تعذر إرسال التقييم، حاول مرة أخرى');
+      return;
+    }
+    setRating(0);
+    setComment('');
+    setReviewSent(true);
+  };
 
   const { addItem } = useCart();
   const router = useRouter();
@@ -385,16 +422,71 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
         </div>
         )}
 
-        {/* 7. Comment Box */}
+        {/* 7. Reviews */}
         <div className={styles.commentSection}>
-          <div className={styles.textareaWrapper}>
-            <textarea 
-              className={styles.commentBox} 
-              placeholder="شاركنا سؤالك أو تعليقك"
-            ></textarea>
-            <i className="fa-regular fa-face-smile" style={{position: 'absolute', top: '15px', right: '15px', color: '#666'}}></i>
-          </div>
-          <button className={styles.sendBtn}>إرسال</button>
+          <h3 className={styles.sectionTitleRight}>تقييمات العملاء</h3>
+          {reviews.length > 0 ? (
+            <ul className={styles.reviewList}>
+              {reviews.map((r) => (
+                <li key={r.id} className={styles.reviewItem}>
+                  <div className={styles.reviewMeta}>
+                    <span className={styles.reviewStars} role="img" aria-label={`${r.rating} من 5`}>
+                      {[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= r.rating ? 'fa-solid fa-star' : 'fa-regular fa-star'}></i>)}
+                    </span>
+                    <span>{r.date}</span>
+                  </div>
+                  {r.comment && <p className={styles.reviewText}>{r.comment}</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.reviewNote}>لا توجد تقييمات لهذا المنتج بعد.</p>
+          )}
+
+          {authLoading ? (
+            <p className={styles.reviewNote} role="status">جارٍ التحقق من الحساب…</p>
+          ) : !user ? (
+            <>
+              <p className={styles.reviewNote}>سجّل الدخول لتقييم هذا المنتج.</p>
+              <Link href={`/login?next=/product/${product.id}`} className={styles.sendBtn}>تسجيل الدخول</Link>
+            </>
+          ) : reviewSent ? (
+            <p className={styles.reviewSuccess} role="status">شكراً لك، وصلنا تقييمك وسيظهر هنا بعد مراجعته.</p>
+          ) : (
+            <form onSubmit={sendReview} noValidate>
+              <fieldset className={styles.ratingField}>
+                <legend>تقييمك للمنتج</legend>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label key={n} className={styles.ratingStar}>
+                    <input
+                      type="radio"
+                      name="rating"
+                      value={n}
+                      checked={rating === n}
+                      onChange={() => { setRating(n); setReviewError(''); }}
+                      aria-label={`${n} من 5`}
+                    />
+                    <i className={n <= rating ? 'fa-solid fa-star' : 'fa-regular fa-star'} aria-hidden="true"></i>
+                  </label>
+                ))}
+              </fieldset>
+              <div className={styles.textareaWrapper}>
+                <textarea
+                  className={styles.commentBox}
+                  placeholder="شاركنا رأيك في المنتج (اختياري)"
+                  aria-label="رأيك في المنتج"
+                  maxLength={1000}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                ></textarea>
+                <i className="fa-regular fa-face-smile" style={{position: 'absolute', top: '15px', right: '15px', color: '#666'}}></i>
+              </div>
+              {reviewError && <p role="alert" className={`${styles.optionError} ${styles.reviewError}`}>{reviewError}</p>}
+              <button type="submit" className={styles.sendBtn} disabled={sendingReview}>
+                {sendingReview ? 'جارٍ الإرسال…' : 'إرسال'}
+              </button>
+            </form>
+          )}
         </div>
 
         {/* 8. Related Products */}

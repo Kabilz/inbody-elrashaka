@@ -486,6 +486,112 @@
   font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
+  display: block; /* also used on the login link */
+  text-align: center;
+}
+
+.sendBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sendBtn:focus-visible {
+  outline: 2px solid #44802c;
+  outline-offset: 2px;
+}
+
+.reviewList {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.reviewItem {
+  padding: 15px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.reviewMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.reviewStars {
+  display: inline-flex;
+  gap: 3px;
+  color: var(--gold);
+}
+
+.reviewText {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #111;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.reviewNote {
+  margin: 0 0 15px;
+  font-size: 0.95rem;
+  color: #666;
+}
+
+.reviewSuccess {
+  margin: 0;
+  padding: 15px;
+  border-radius: 8px;
+  background: #f2f8ee;
+  color: #3b5c1d;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.reviewError {
+  margin-bottom: 15px;
+}
+
+.ratingField {
+  display: flex;
+  border: none;
+  margin: 0 0 15px;
+  padding: 0;
+}
+
+.ratingField legend {
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.ratingStar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.ratingStar input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ratingStar:focus-within {
+  outline: 2px solid #44802c;
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 
 /* Related Products */

@@ -113,6 +113,25 @@ export async function getProductBySlugOrId(idOrSlug: string) {
   };
 }
 
+export type ProductReview = { id: string; rating: number; comment: string | null; createdAt: string };
+
+/** Newest reviews an admin has published. The public read policy hides the rest. */
+export async function getApprovedReviews(productId: string): Promise<ProductReview[]> {
+  const { data, error } = await createPublicClient()
+    .from('reviews')
+    .select('id, rating, comment, created_at')
+    .eq('product_id', productId)
+    .eq('status', 'approved')
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (error) {
+    console.error('Error fetching reviews:', error);
+    return [];
+  }
+  return data.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment, createdAt: r.created_at }));
+}
+
 export async function getAllCategories() {
   const supabase = createPublicClient();
   const { data, error } = await supabase

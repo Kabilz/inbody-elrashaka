@@ -232,24 +232,12 @@ test.describe('product page', () => {
     await expect(page.locator('a[href^="/product/"]:visible').first()).toBeVisible();
   });
 
-  test('question/comment box send button does something', async ({ page, request }) => {
+  test('reviews: guests are sent to login and back to the product', async ({ page, request }) => {
     const { products } = await sitemapPaths(request);
-    // Read-only: abort every write the page tries, but note that it tried.
-    let tried = false;
-    await page.route('**/*', (r) => {
-      if (r.request().method() === 'GET' || r.request().method() === 'HEAD') return r.continue();
-      tried = true;
-      return r.abort();
-    });
     await page.goto(products[0]);
-    const box = page.getByPlaceholder('شاركنا سؤالك أو تعليقك');
-    await box.fill('سؤال تجريبي');
-    const feedback = page.locator('[role="status"]:visible, [role="alert"]:visible');
-    const before = await feedback.count();
-    await page.getByRole('button', { name: 'إرسال' }).click();
-    await page.waitForTimeout(1000);
-    const reacted = tried || (await feedback.count()) > before || (await box.inputValue()) === '';
-    expect(reacted, 'clicking إرسال should send, clear the box or show a message').toBe(true);
+    await expect(page.getByRole('heading', { name: 'تقييمات العملاء' })).toBeVisible();
+    await expect(page.getByText('سجّل الدخول لتقييم هذا المنتج.')).toBeVisible();
+    await expect(page.locator(`a[href^="/login?next=/product/"]`)).toBeVisible();
   });
 });
 
