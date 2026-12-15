@@ -225,7 +225,10 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
 
         {/* 2. Image Gallery with Brand Logo */}
         <div className={styles.imageSection}>
-          <img src="/logo.png" alt="Brand Logo" className={styles.brandLogo} />
+          {/* The store's own pictures (design/store-cards) already carry the logo. */}
+          {!product.images[activeImageIndex]?.startsWith('/products/pack-') && (
+            <img src="/logo.png" alt="Brand Logo" className={styles.brandLogo} />
+          )}
           
           <div className={styles.mainImage}>
             <SmartImage src={product.images[activeImageIndex]} alt={product.title} fill sizes="(max-width: 800px) 100vw, 800px" priority />

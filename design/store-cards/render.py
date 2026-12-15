@@ -1,4 +1,4 @@
-"""Renders the store's own package and offer pictures into public/products/card-<id>.webp
+"""Renders the store's own package and offer pictures into public/products/pack-<id>.webp
 
     python design/store-cards/render.py [id ...]
 
@@ -50,4 +50,4 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
                         "--allow-file-access-from-files", "--virtual-time-budget=4000",
                         "--window-size=1000,1000", f"--screenshot={shot}", url],
                        check=True, capture_output=True)
-        Image.open(shot).convert("RGB").save(OUT / f"card-{pid}.webp", quality=88, method=6)
+        Image.open(shot).convert("RGB").save(OUT / f"pack-{pid}.webp", quality=88, method=6)
