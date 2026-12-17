@@ -9,6 +9,8 @@ import Footer from '@/components/layout/Footer';
 import { createClient } from '@/utils/supabase/client';
 import { SITE_NAME } from '@/lib/site';
 import { TAMARA_PUBLIC_KEY, startTamara } from '@/lib/startTamara';
+import TabbyLabel from '@/components/ui/TabbyLabel';
+import { TABBY, startTabby } from '@/lib/startTabby';
 import s from '../Checkout.module.css';
 
 type Order = { id: string; order_number: number; total: number; payment_method: string; payment_status: string };
@@ -33,16 +35,16 @@ function Pay() {
   const publishableKey = process.env.NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY;
   const [formError, setFormError] = useState('');
   const mounted = useRef(false);
-  const [openingTamara, setOpeningTamara] = useState(false);
+  const [opening, setOpening] = useState<'tamara' | 'tabby' | null>(null);
 
-  const payWithTamara = async () => {
+  const payWith = async (provider: 'tamara' | 'tabby') => {
     if (!order) return;
     setFormError('');
-    setOpeningTamara(true);
-    const failed = await startTamara(order.order_number);
+    setOpening(provider);
+    const failed = await (provider === 'tamara' ? startTamara : startTabby)(order.order_number);
     if (failed) {
       setFormError(failed);
-      setOpeningTamara(false);
+      setOpening(null);
     }
   };
 
@@ -111,12 +113,17 @@ function Pay() {
                   <h1 className={s.sectionTitle}>
                     طلب #{order.order_number} — الإجمالي {Number(order.total).toLocaleString('ar-SA')} ر.س
                   </h1>
-                  {!publishableKey && !TAMARA_PUBLIC_KEY && <p className={s.submitErr} role="alert">الدفع الإلكتروني غير مفعّل حالياً، تواصل معنا لإكمال الطلب.</p>}
+                  {!publishableKey && !TAMARA_PUBLIC_KEY && !TABBY && <p className={s.submitErr} role="alert">الدفع الإلكتروني غير مفعّل حالياً، تواصل معنا لإكمال الطلب.</p>}
                   {(returnedError || formError) && <p className={s.submitErr} role="alert">{formError || returnedError}</p>}
                   <div className="mysr-form" />
                   {TAMARA_PUBLIC_KEY && (
-                    <button type="button" className={s.secondaryBtn} onClick={payWithTamara} disabled={openingTamara} aria-busy={openingTamara}>
-                      {openingTamara ? 'جارٍ فتح تمارا…' : 'الدفع عبر تمارا'}
+                    <button type="button" className={s.secondaryBtn} onClick={() => payWith('tamara')} disabled={!!opening} aria-busy={opening === 'tamara'}>
+                      {opening === 'tamara' ? 'جارٍ فتح تمارا…' : 'الدفع عبر تمارا'}
+                    </button>
+                  )}
+                  {TABBY && (
+                    <button type="button" className={s.secondaryBtn} onClick={() => payWith('tabby')} disabled={!!opening} aria-busy={opening === 'tabby'}>
+                      {opening === 'tabby' ? 'جارٍ فتح تابي…' : <TabbyLabel />}
                     </button>
                   )}
                 </>

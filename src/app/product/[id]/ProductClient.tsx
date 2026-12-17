@@ -12,6 +12,8 @@ import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/utils/supabase/client';
 import SmartImage from '@/components/ui/SmartImage';
 import TamaraWidget from '@/components/ui/TamaraWidget';
+import TabbyWidget from '@/components/ui/TabbyWidget';
+import { TABBY } from '@/lib/startTabby';
 import { shareProduct, shareMessage, toggleFavorite as toggleFav, useIsFavorite } from '@/lib/productActions';
 import { cartLineId, optionsExtra, type ChosenOptions, type ProductOption } from '@/lib/productOptions';
 
@@ -351,12 +353,12 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
         <div className={styles.paymentBanners}>
           <TamaraWidget amount={price} />
 
-          <div className={`${styles.banner} ${styles.tabbyBanner}`}>
+          {TABBY ? <TabbyWidget amount={price} placement="product" /> : <div className={`${styles.banner} ${styles.tabbyBanner}`}>
             <div className={styles.bannerTextRight}>
               ابتداءً من <b>{(price / 4).toFixed(2)} ر.س/شهر</b> أو على 4 دفعات بدون فوائد. متوافق مع أحكام الشريعة. <span className={styles.linkBlue}>لمعرفة المزيد</span>
             </div>
             <div className={styles.tabbyLogoBox}>tabby</div>
-          </div>
+          </div>}
         </div>
 
         {/* 5. Bottom Price & Payment Methods */}

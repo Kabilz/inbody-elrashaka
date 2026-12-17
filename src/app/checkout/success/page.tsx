@@ -1,11 +1,13 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { createClient } from '@/utils/supabase/client';
+import { useCart } from '@/context/CartContext';
+import { takeTabbyOrder } from '@/lib/startTabby';
 import s from '../Checkout.module.css';
 
 type Order = { order_number: number; total: number; payment_method?: string; payment_status?: string; shipping_total: number; discount_total: number; shipping_address: { city?: string; phone?: string } | null };
@@ -22,6 +24,10 @@ function OrderSuccess() {
   const number = useSearchParams().get('order');
   const [order, setOrder] = useState<Order | null>(null);
 
+  const { clearCart } = useCart();
+  const emptyCart = useRef(clearCart);
+  useEffect(() => { emptyCart.current = clearCart; });
+
   useEffect(() => {
     const n = number;
     if (!n || !/^\d+$/.test(n)) return;
@@ -31,7 +37,10 @@ function OrderSuccess() {
       .select('order_number, total, shipping_total, discount_total, shipping_address, payment_method, payment_status')
       .eq('order_number', Number(n))
       .maybeSingle()
-      .then(({ data }) => setOrder(data as Order | null));
+      .then(({ data }) => {
+        setOrder(data as Order | null);
+        if (data && takeTabbyOrder(data.order_number)) emptyCart.current();
+      });
   }, [number]);
 
   return (

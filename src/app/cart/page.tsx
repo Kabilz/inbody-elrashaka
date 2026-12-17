@@ -8,9 +8,12 @@ import { useCart, productIdOf } from '@/context/CartContext';
 import { optionsLabel } from '@/lib/productOptions';
 import styles from './page.module.css';
 import OrderSummary from '@/components/cart/OrderSummary';
+import { useOrderQuote } from '@/components/cart/useOrderQuote';
+import TabbyWidget from '@/components/ui/TabbyWidget';
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, clearCart, totalItems } = useCart();
+  const total = useOrderQuote().totals?.total ?? 0;
 
   if (items.length === 0) {
     return (
@@ -115,6 +118,7 @@ export default function CartPage() {
           {/* Order Summary: shipping and coupons from the admin settings */}
           <div>
             <OrderSummary>
+              <TabbyWidget amount={total} placement="cart" />
               <div className={styles.paymentBadges} aria-label="وسائل الدفع">
                 <span className={styles.tabbyBox}>tabby</span>
                 <i className="fa-brands fa-cc-apple-pay" style={{ fontSize: '1.6rem' }} aria-label="Apple Pay" />

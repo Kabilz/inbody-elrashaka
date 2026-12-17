@@ -8,6 +8,7 @@ import { type ActionState, bool, dbError, fail, num, optStr, str } from '@/lib/a
 import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/admin/format';
 import { parseISOField } from '@/lib/datetime';
 import { syncTamaraOrder } from '@/lib/tamara';
+import { syncTabbyOrder } from '@/lib/tabby';
 
 /* ── Orders ─────────────────────────────────────────── */
 
@@ -25,7 +26,7 @@ export async function updateOrder(id: string, _: ActionState, fd: FormData): Pro
     .update({ status, payment_status, internal_notes: optStr(fd, 'internal_notes'), updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) return dbError(error);
-  const warning = before && await syncTamaraOrder(before, { status, payment_status });
+  const warning = before && (await syncTamaraOrder(before, { status, payment_status }) ?? await syncTabbyOrder(before, { status, payment_status }));
   revalidatePath('/admin', 'layout');
   if (warning) return { ok: false, message: `حُفظ الطلب. ${warning}` };
   return { ok: true, message: 'تم تحديث الطلب' };
@@ -37,7 +38,7 @@ export async function setOrderStatus(id: string, status: string): Promise<Action
   const { data: before } = await supabase.from('orders').select(PAYMENT_FIELDS).eq('id', id).maybeSingle();
   const { error } = await supabase.from('orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) return dbError(error);
-  const warning = before && await syncTamaraOrder(before, { status });
+  const warning = before && (await syncTamaraOrder(before, { status }) ?? await syncTabbyOrder(before, { status }));
   revalidatePath('/admin', 'layout');
   if (warning) return { ok: false, message: `حُفظت الحالة. ${warning}` };
   return { ok: true, message: `حالة الطلب: ${ORDER_STATUS[status].label}` };
