@@ -19,7 +19,7 @@
 }
 
 @media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 .card {
@@ -27,6 +27,10 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
+}
+
+@media (max-width: 640px) {
+  .card { padding: 16px; }
 }
 
 .sectionTitle {
@@ -82,7 +86,21 @@
 .payOption + .payOption { margin-top: 10px; }
 .payOption:has(input:not(:checked)) { border-color: var(--border); background: transparent; }
 .payOption input { margin-top: 4px; accent-color: var(--primary); }
-.payOption > span { display: flex; flex-direction: column; gap: 2px; }
+.payOption > span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+
+/* Tabby's card cannot go below 274px, so on phones it takes the option's whole width */
+@media (max-width: 640px) {
+  .payOption :global(#tabby-checkout) {
+    margin-block: 8px -14px;
+    margin-inline: -41px -16px; /* the option's padding, plus the radio and its gap */
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 359px) {
+  .payOption :global(#tabby-checkout) { zoom: 0.85; }
+}
 
 .muted { color: var(--text-muted); font-size: 0.85rem; font-weight: 400; }
 
