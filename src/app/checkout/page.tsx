@@ -16,6 +16,8 @@ import { TAMARA_PUBLIC_KEY, canUseTamara, startTamara } from '@/lib/startTamara'
 import TabbyWidget from '@/components/ui/TabbyWidget';
 import TabbyLabel from '@/components/ui/TabbyLabel';
 import { TABBY, TABBY_REFUSAL, rememberTabbyOrder, startTabby, tabbyRefusalFor, type TabbyRefusal } from '@/lib/startTabby';
+import { saudiMobile } from '@/lib/phone';
+import { usePageRestored } from '@/lib/usePageRestored';
 import s from './Checkout.module.css';
 
 const CITIES = ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'تبوك', 'بريدة', 'أبها', 'خميس مشيط', 'حائل', 'جازان', 'نجران', 'الأحساء', 'ينبع', 'القطيف', 'الجبيل'];
@@ -24,7 +26,6 @@ const CITIES = ['الرياض', 'جدة', 'مكة المكرمة', 'المدين
 const ONLINE_PAYMENT = !!process.env.NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY;
 
 const DEFAULT_PAYMENT = ONLINE_PAYMENT ? 'moyasar' : 'cod';
-const SAUDI_PHONE = /^(05\d{8}|\+?9665\d{8})$/;
 
 type Fields = { full_name: string; phone: string; city: string; address_line1: string; notes: string };
 type Errors = Partial<Record<keyof Fields, string>>;
@@ -32,8 +33,7 @@ type Errors = Partial<Record<keyof Fields, string>>;
 function validate(f: Fields): Errors {
   const e: Errors = {};
   if (!f.full_name.trim()) e.full_name = 'اكتب الاسم الكامل';
-  const phone = f.phone.replace(/[\s-]/g, '');
-  if (!SAUDI_PHONE.test(phone)) e.phone = 'رقم جوال سعودي، مثل 05XXXXXXXX';
+  if (!saudiMobile(f.phone)) e.phone = 'رقم جوال سعودي، مثل 05XXXXXXXX';
   if (!f.city.trim()) e.city = 'اختر المدينة';
   if (f.address_line1.trim().length < 5) e.address_line1 = 'اكتب الحي والشارع ورقم المبنى';
   return e;
@@ -51,13 +51,14 @@ export default function CheckoutPage() {
   const [priceNotice, setPriceNotice] = useState('');
   const [chosen, setPayment] = useState<'moyasar' | 'tamara' | 'tabby' | 'cod'>(DEFAULT_PAYMENT);
   // Tabby's answer for one phone number and amount; it stops counting when either changes
-  const phone = fields.phone.replace(/[\s-]/g, '');
+  const phone = saudiMobile(fields.phone) ?? '';
   const tabbyFor = `${phone}/${total}`;
   const [tabbyAnswer, setTabbyAnswer] = useState<{ key: string; refusal: TabbyRefusal | null } | null>(null);
   const tabbyRefused = tabbyAnswer?.key === tabbyFor ? tabbyAnswer.refusal : null;
   const payment = chosen === 'tabby' && tabbyRefused ? DEFAULT_PAYMENT : chosen;
   const synced = useRef(false);
   const prefilled = useRef(false);
+  usePageRestored(() => setPlacing(false));
 
   // Prefill name, phone and address from the account
   useEffect(() => {
@@ -68,7 +69,7 @@ export default function CheckoutPage() {
   }, [profile]);
 
   useEffect(() => {
-    if (!TABBY || !user || !(total > 0) || !SAUDI_PHONE.test(phone)) return;
+    if (!TABBY || !user || !(total > 0) || !phone) return;
     let alive = true;
     const timer = setTimeout(() => {
       tabbyRefusalFor(total, phone).then((refusal) => { if (alive) setTabbyAnswer({ key: tabbyFor, refusal }); });
@@ -119,7 +120,7 @@ export default function CheckoutPage() {
     }
     setPlacing(true);
     // Asked before placing the order, so a customer Tamara would turn down keeps the cart
-    if (payment === 'tamara' && !(await canUseTamara(total, fields.phone))) {
+    if (payment === 'tamara' && !(await canUseTamara(total, phone))) {
       setPlacing(false);
       setSubmitError('تمارا غير متاحة لرقم الجوال هذا حالياً، اختر طريقة دفع أخرى.');
       return;
@@ -135,7 +136,7 @@ export default function CheckoutPage() {
     const { data, error } = await createClient().rpc('place_order', {
       p_items: items.map((i) => ({ product_id: productIdOf(i), options: i.options ?? [], quantity: i.quantity })),
       p_coupon: couponCode || null,
-      p_address: { ...fields, phone: fields.phone.replace(/[\s-]/g, '') },
+      p_address: { ...fields, phone: phone.replace('+966', '0') },
       p_payment_method: payment,
     });
     if (error) {

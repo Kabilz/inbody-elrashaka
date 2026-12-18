@@ -7,6 +7,8 @@ export const TABBY = key && merchantCode && !(key.startsWith('pk_test_') && proc
 
 // Names and messages are the ones Tabby requires
 export const TABBY_NAME = 'ادفع لاحقًا مع تابي';
+/** Tabby's wording for Saudi Arabia, as printed on its own Arabic banners. Required wherever its plans are mentioned. */
+export const TABBY_DISCLAIMER = 'متوافق مع أحكام الشريعة. تختلف أهلية العملاء والرسوم ونسبة الفائدة السنوية حسب خطة الدفع، ويتم عرضها في صفحة الدفع. تطبق الشروط والأحكام. شركة تابي للتمويل، شركة مساهمة مقفلة، خاضعة لرقابة وإشراف البنك المركزي السعودي. للاتصال: \u2066800\u00a0111\u00a00999\u2069.';
 export const TABBY_CANCELLED = 'لقد ألغيت الدفعة. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى.';
 export const TABBY_REFUSAL = {
   not_available: 'نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.',
