@@ -11,6 +11,7 @@ import { SITE_NAME } from '@/lib/site';
 import { TAMARA_PUBLIC_KEY, startTamara } from '@/lib/startTamara';
 import TabbyLabel from '@/components/ui/TabbyLabel';
 import { TABBY, startTabby } from '@/lib/startTabby';
+import { usePageRestored } from '@/lib/usePageRestored';
 import s from '../Checkout.module.css';
 
 type Order = { id: string; order_number: number; total: number; payment_method: string; payment_status: string };
@@ -35,7 +36,8 @@ function Pay() {
   const publishableKey = process.env.NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY;
   const [formError, setFormError] = useState('');
   const mounted = useRef(false);
-  const [opening, setOpening] = useState<'tamara' | 'tabby' | null>(null);
+  const [opening, setOpening] = useState<'tamara' | 'tabby' | 'cod' | null>(null);
+  usePageRestored(() => setOpening(null));
 
   const payWith = async (provider: 'tamara' | 'tabby') => {
     if (!order) return;
@@ -46,6 +48,20 @@ function Pay() {
       setFormError(failed);
       setOpening(null);
     }
+  };
+
+  const payOnDelivery = async () => {
+    if (!order) return;
+    setFormError('');
+    setOpening('cod');
+    const error = await fetch('/api/payments/cod', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order: order.order_number }),
+    }).then(async (res) => res.ok ? null : (await res.json() as { error?: string }).error, () => 'تعذر الاتصال، تحقق من الإنترنت وحاول مرة أخرى');
+    if (error === null) return router.replace(`/checkout/success?order=${order.order_number}`);
+    setFormError(error ?? 'تعذر تغيير طريقة الدفع، حاول مرة أخرى');
+    setOpening(null);
   };
 
   useEffect(() => {
@@ -113,7 +129,7 @@ function Pay() {
                   <h1 className={s.sectionTitle}>
                     طلب #{order.order_number} — الإجمالي {Number(order.total).toLocaleString('ar-SA')} ر.س
                   </h1>
-                  {!publishableKey && !TAMARA_PUBLIC_KEY && !TABBY && <p className={s.submitErr} role="alert">الدفع الإلكتروني غير مفعّل حالياً، تواصل معنا لإكمال الطلب.</p>}
+                  {!publishableKey && !TAMARA_PUBLIC_KEY && !TABBY && <p className={s.submitErr} role="alert">الدفع الإلكتروني غير مفعّل حالياً، اختر الدفع عند الاستلام أو تواصل معنا.</p>}
                   {(returnedError || formError) && <p className={s.submitErr} role="alert">{formError || returnedError}</p>}
                   <div className="mysr-form" />
                   {TAMARA_PUBLIC_KEY && (
@@ -126,6 +142,9 @@ function Pay() {
                       {opening === 'tabby' ? 'جارٍ فتح تابي…' : <TabbyLabel />}
                     </button>
                   )}
+                  <button type="button" className={s.secondaryBtn} onClick={payOnDelivery} disabled={!!opening} aria-busy={opening === 'cod'}>
+                    {opening === 'cod' ? 'جارٍ تأكيد الطلب…' : 'الدفع عند الاستلام'}
+                  </button>
                 </>
               )}
             </section>

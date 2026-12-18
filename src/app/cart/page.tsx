@@ -10,6 +10,8 @@ import styles from './page.module.css';
 import OrderSummary from '@/components/cart/OrderSummary';
 import { useOrderQuote } from '@/components/cart/useOrderQuote';
 import TabbyWidget from '@/components/ui/TabbyWidget';
+import { TabbyBadge } from '@/components/ui/TabbyLabel';
+import { TABBY } from '@/lib/startTabby';
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, clearCart, totalItems } = useCart();
@@ -120,7 +122,7 @@ export default function CartPage() {
             <OrderSummary>
               <TabbyWidget amount={total} placement="cart" />
               <div className={styles.paymentBadges} aria-label="وسائل الدفع">
-                <span className={styles.tabbyBox}>tabby</span>
+                {TABBY && <TabbyBadge alt="تابي" />}
                 <i className="fa-brands fa-cc-apple-pay" style={{ fontSize: '1.6rem' }} aria-label="Apple Pay" />
                 <i className="fa-brands fa-cc-visa" style={{ fontSize: '1.6rem' }} aria-label="Visa" />
                 <i className="fa-brands fa-cc-mastercard" style={{ fontSize: '1.6rem' }} aria-label="Mastercard" />

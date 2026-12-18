@@ -7,7 +7,7 @@ export const HOME_BANNER_SLOTS = [
     key: 'booking',
     label: 'بانر حجز الموعد',
     where: 'بعد قسم عروض الصيف',
-    defaults: { image: '/fahs.png', link: 'https://wa.me/966591640335', alt: 'احجز موعدك الآن' },
+    defaults: { image: '/booking-clinic.png', link: 'https://wa.me/966591640335', alt: 'احجز موعدك الآن' },
   },
   {
     key: 'stories',
@@ -44,13 +44,24 @@ export const HOME_BANNER_SLOTS = [
 export type HomeBannerKey = (typeof HOME_BANNER_SLOTS)[number]['key'];
 export type HomeBanners = Record<HomeBannerKey, HomeBanner>;
 
+/**
+ * Saved pictures that carry Tabby's old logo, and the same artwork with the official badge. Both are
+ * new files, because browsers and the image cache hold on to the old addresses for weeks. A picture
+ * uploaded later from the admin is not listed here, so it shows as it is.
+ */
+const REDRAWN: Record<string, string> = {
+  'https://vbqbyoipboiuzipgnbet.supabase.co/storage/v1/object/public/media/hero/1796100400809-j1pszs.png': '/hero-new-year.png',
+  '/fahs.png': '/booking-clinic.png',
+};
+export const currentArtwork = (image: string): string => REDRAWN[image] ?? image;
+
 /** Saved values over defaults; a slot with no saved image keeps its default. */
 export function resolveHomeBanners(saved: unknown): HomeBanners {
   const s = (saved && typeof saved === 'object' ? saved : {}) as Partial<Record<string, Partial<HomeBanner>>>;
   return Object.fromEntries(
     HOME_BANNER_SLOTS.map(({ key, defaults }) => {
       const v = s[key] ?? {};
-      return [key, { image: v.image || defaults.image, link: v.link || defaults.link, alt: v.alt || defaults.alt }];
+      return [key, { image: currentArtwork(v.image || defaults.image), link: v.link || defaults.link, alt: v.alt || defaults.alt }];
     }),
   ) as HomeBanners;
 }

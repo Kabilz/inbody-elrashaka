@@ -11,7 +11,9 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, STORE_COMMERCIAL_REGISTER, STORE
 import { getAllCategories, getProductsByCategory, getSiteSetting } from '@/services/db';
 import { HOME_FIXED_SLUGS, categoryHref } from '@/lib/categoryLinks';
 import SmartImage from '@/components/ui/SmartImage';
-import { isExternalLink, resolveHomeBanners, type HomeBanner } from '@/lib/homeBanners';
+import TabbyDisclaimer from '@/components/ui/TabbyDisclaimer';
+import { TABBY } from '@/lib/startTabby';
+import { currentArtwork, isExternalLink, resolveHomeBanners, type HomeBanner } from '@/lib/homeBanners';
 
 /** External links open in a new tab; store pages stay in the tab. */
 function BannerLink({ banner, className = 'promo-banner', style, children }: { banner: HomeBanner; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
@@ -78,7 +80,9 @@ export default async function Home() {
       <Header />
       <main>
         {/* ═══ 3. Hero Slider ═══ */}
-        <HeroSlider slides={Array.isArray(heroSlides) ? heroSlides : undefined} />
+        <HeroSlider slides={Array.isArray(heroSlides) ? heroSlides.map((h) => ({ ...h, image: currentArtwork(h.image) })) : undefined} />
+        {/* The banner above carries Tabby's logo, so its legal text goes right under it */}
+        {TABBY && <div className="container" style={{ margin: '-48px auto 48px' }}><TabbyDisclaimer /></div>}
 
         {/* ═══ 4. وصل حديثاً (New Arrivals — Tab Style) ═══ */}
         {PRODUCTS_NEW.length > 0 && (

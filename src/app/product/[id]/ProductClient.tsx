@@ -13,6 +13,7 @@ import { createClient } from '@/utils/supabase/client';
 import SmartImage from '@/components/ui/SmartImage';
 import TamaraWidget from '@/components/ui/TamaraWidget';
 import TabbyWidget from '@/components/ui/TabbyWidget';
+import { TabbyBadge } from '@/components/ui/TabbyLabel';
 import { TABBY } from '@/lib/startTabby';
 import { shareProduct, shareMessage, toggleFavorite as toggleFav, useIsFavorite } from '@/lib/productActions';
 import { cartLineId, optionsExtra, type ChosenOptions, type ProductOption } from '@/lib/productOptions';
@@ -282,6 +283,8 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
             </div>
           </div>
 
+          <div className={styles.priceSnippet}><TabbyWidget amount={price} placement="product" /></div>
+
           <div className={styles.actionCircles}>
             <button type="button" className={styles.circleBtn} onClick={handleShare} aria-label="مشاركة المنتج" title={shareMsg || 'مشاركة'}>
               <i className={shareMsg ? 'fa-solid fa-check' : 'fa-solid fa-share-nodes'}></i>
@@ -352,13 +355,6 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
         {/* 4. Payment Options Banners */}
         <div className={styles.paymentBanners}>
           <TamaraWidget amount={price} />
-
-          {TABBY ? <TabbyWidget amount={price} placement="product" /> : <div className={`${styles.banner} ${styles.tabbyBanner}`}>
-            <div className={styles.bannerTextRight}>
-              ابتداءً من <b>{(price / 4).toFixed(2)} ر.س/شهر</b> أو على 4 دفعات بدون فوائد. متوافق مع أحكام الشريعة. <span className={styles.linkBlue}>لمعرفة المزيد</span>
-            </div>
-            <div className={styles.tabbyLogoBox}>tabby</div>
-          </div>}
         </div>
 
         {/* 5. Bottom Price & Payment Methods */}
@@ -377,7 +373,7 @@ export default function ProductViewClient({ product: foundProduct, relatedProduc
         </div>
 
         <div className={styles.paymentMethodsGrid}>
-          <div className={styles.tabbyLogoSmall}>tabby</div>
+          {TABBY && <TabbyBadge alt="تابي" />}
           <i className="fa-brands fa-cc-apple-pay" style={{ fontSize: '30px', color: '#111' }} aria-label="Apple Pay" />
           <i className="fa-brands fa-cc-visa" style={{ fontSize: '30px', color: '#1a1f71' }} aria-label="Visa" />
           <i className="fa-brands fa-cc-mastercard" style={{ fontSize: '30px', color: '#eb001b' }} aria-label="Mastercard" />

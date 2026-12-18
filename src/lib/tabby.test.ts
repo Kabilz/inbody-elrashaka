@@ -1,7 +1,8 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionBody, settleTabbyPayment, startTabbyCheckout, syncTabbyOrder, tabbyPhone, tabbyRefusal, verifyTabbySecret, type TabbyOrder } from './tabby';
+import { sessionBody, settleTabbyPayment, startTabbyCheckout, syncTabbyOrder, tabbyCategory, tabbyPhone, tabbyRefusal, verifyTabbySecret, type TabbyOrder } from './tabby';
 import { TABBY_REFUSAL } from './startTabby';
+import { saudiMobile } from './phone';
 
 // Tabby and Supabase are played by a fake fetch: no test reaches a real account.
 process.env.TABBY_SECRET_KEY = 'test';
@@ -209,4 +210,19 @@ test('webhook secret', () => {
   assert.equal(verifyTabbySecret('abc', 'abc'), true);
   assert.equal(verifyTabbySecret('abd', 'abc'), false);
   assert.equal(verifyTabbySecret(null, 'abc'), false);
+});
+
+test('a category that only says where a product is shown is replaced by what it is', () => {
+  assert.equal(tabbyCategory('وصل حديثاً', 'زجاجة شيكر'), 'أدوات رياضية');
+  assert.equal(tabbyCategory('وصل حديثاً', 'بدلة تنحيف نسائي'), 'ملابس رياضية');
+  assert.equal(tabbyCategory('وصل حديثاً', 'باقة طفل قوي ورشيق ( 5 أشهر )'), 'اشتراكات');
+  assert.equal(tabbyCategory(undefined, 'سكر زيرو من اوراق استيفيا'), 'أغذية صحية');
+  assert.equal(tabbyCategory('سناكس', 'زجاجة شيكر'), 'سناكس');
+});
+
+test('every common way to write a Saudi mobile reaches Tabby as the same number', () => {
+  for (const typed of ['0500000001', '500000001', '966500000001', '+966500000001', '+966 50 000 0001', '٠٥٠٠٠٠٠٠٠١']) {
+    assert.equal(tabbyPhone(saudiMobile(typed) ?? ''), '+966500000001', typed);
+  }
+  for (const typed of ['', '05000', '0400000001', '+201000000000']) assert.equal(saudiMobile(typed), null, typed);
 });

@@ -96,12 +96,19 @@ const addressOf = ({ shipping_address: a }: TabbyOrder) => ({
   city: a?.city ?? '',
   address: [a?.address_line1, a?.address_line2].filter(Boolean).join('، '),
 });
+/** What the product is. "New arrivals" and "summer offers" only say where it is shown, so those are read from its name. */
+export const tabbyCategory = (category: string | undefined, name: string): string =>
+  category && !['وصل حديثاً', 'عروض الصيف'].includes(category.trim()) ? category
+    : /شيكر/.test(name) ? 'أدوات رياضية'
+    : /تنحيف|مشد|كورسيه|شرت|سروال|سترة|فيست/.test(name) ? 'ملابس رياضية'
+    : /باقة|كورس|اشتراك/.test(name) ? 'اشتراكات'
+    : 'أغذية صحية';
 const itemsOf = (order: TabbyOrder, origin: string) => order.order_items.map((i) => ({
   ...(i.product_id ? { reference_id: i.product_id, product_url: `${origin}/product/${i.product_id}` } : {}),
   title: i.product_name,
   quantity: i.quantity,
   unit_price: money(i.price),
-  category: i.products?.categories?.name ?? 'أغذية صحية',
+  category: tabbyCategory(i.products?.categories?.name, i.product_name),
 }));
 const historyStatus = (o: TabbyOrder) =>
   o.status === 'refunded' || o.payment_status === 'refunded' ? 'refunded'

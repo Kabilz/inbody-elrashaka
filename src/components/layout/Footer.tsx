@@ -90,7 +90,7 @@ export default function Footer() {
           </div>
           <div className={styles.linksCol}>
             <Link href="/about">من نحن</Link>
-            <Link href="/tabby">استفسارت لمستخدم نظام التقسيط تابي</Link>
+            <Link href="/tabby">الدفع لاحقًا مع تابي</Link>
           </div>
         </div>
 
