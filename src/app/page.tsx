@@ -12,7 +12,6 @@ import { getAllCategories, getProductsByCategory, getSiteSetting } from '@/servi
 import { HOME_FIXED_SLUGS, categoryHref } from '@/lib/categoryLinks';
 import SmartImage from '@/components/ui/SmartImage';
 import TabbyDisclaimer from '@/components/ui/TabbyDisclaimer';
-import { TABBY } from '@/lib/startTabby';
 import { currentArtwork, isExternalLink, resolveHomeBanners, type HomeBanner } from '@/lib/homeBanners';
 
 /** External links open in a new tab; store pages stay in the tab. */
@@ -82,7 +81,7 @@ export default async function Home() {
         {/* ═══ 3. Hero Slider ═══ */}
         <HeroSlider slides={Array.isArray(heroSlides) ? heroSlides.map((h) => ({ ...h, image: currentArtwork(h.image) })) : undefined} />
         {/* The banner above carries Tabby's logo, so its legal text goes right under it */}
-        {TABBY && <div className="container" style={{ margin: '-48px auto 48px' }}><TabbyDisclaimer /></div>}
+        <div className="container" style={{ margin: '-48px auto 48px' }}><TabbyDisclaimer /></div>
 
         {/* ═══ 4. وصل حديثاً (New Arrivals — Tab Style) ═══ */}
         {PRODUCTS_NEW.length > 0 && (
